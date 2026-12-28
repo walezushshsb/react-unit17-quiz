@@ -1,0 +1,904 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>React.js Unit 17 — بنك الأسئلة التفاعلي (200 سؤال)</title>
+<style>
+  :root {
+    --bg: #f1f5f9;
+    --surface: #ffffff;
+    --surface-2: #f8fafc;
+    --text: #0f172a;
+    --muted: #475569;
+    --border: #cbd5e1;
+    --primary: #2563eb;
+    --ok: #16a34a;
+    --ok-bg: #f0fdf4;
+    --ok-border: #86efac;
+    --bad: #dc2626;
+    --bad-bg: #fef2f2;
+    --bad-border: #fca5a5;
+    --warn: #d97706;
+    --warn-bg: #fffbeb;
+    --warn-border: #fcd34d;
+    --shadow: 0 1px 3px rgba(15,23,42,0.08);
+  }
+  body.dark {
+    --bg: #0b1120;
+    --surface: #131c2e;
+    --surface-2: #1b273d;
+    --text: #f1f5f9;
+    --muted: #94a3b8;
+    --border: #334155;
+    --ok-bg: rgba(22,163,74,0.16);
+    --ok-border: #22c55e;
+    --bad-bg: rgba(220,38,38,0.16);
+    --bad-border: #ef4444;
+    --warn-bg: rgba(217,119,6,0.16);
+    --warn-border: #f59e0b;
+    --shadow: 0 1px 4px rgba(0,0,0,0.35);
+  }
+
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font-family: 'Segoe UI', Tahoma, 'Noto Sans Arabic', Arial, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.5;
+    padding-bottom: 60px;
+  }
+
+  /* Top sticky header */
+  .topbar {
+    position: sticky;
+    top: 0;
+    z-index: 50;
+    background: var(--surface);
+    border-bottom: 1px solid var(--border);
+    box-shadow: var(--shadow);
+  }
+  .topbar-inner {
+    max-width: 1050px;
+    margin: 0 auto;
+    padding: 10px 16px;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+  }
+  .brand h1 {
+    margin: 0;
+    font-size: 16px;
+    font-weight: 800;
+  }
+  .brand small {
+    color: var(--muted);
+    font-size: 11.5px;
+  }
+  .top-actions {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+  .score-pill {
+    background: var(--surface-2);
+    border: 1px solid var(--border);
+    border-radius: 999px;
+    padding: 4px 12px;
+    font-size: 12px;
+    font-weight: 700;
+  }
+  .btn {
+    border: 1px solid var(--border);
+    background: var(--surface);
+    color: var(--text);
+    border-radius: 8px;
+    padding: 6px 12px;
+    font-size: 12.5px;
+    font-weight: 700;
+    cursor: pointer;
+    font-family: inherit;
+    transition: transform 0.08s ease, opacity 0.15s ease, background 0.15s ease;
+  }
+  .btn:hover { opacity: 0.92; }
+  .btn:active { transform: scale(0.98); }
+  .btn-primary { background: var(--primary); color: #fff; border-color: var(--primary); }
+  .btn-ok { background: var(--ok); color: #fff; border-color: var(--ok); }
+  .btn-danger { background: var(--bad); color: #fff; border-color: var(--bad); }
+  .btn-soft { background: var(--surface-2); }
+
+  /* Progress strip */
+  .progress-wrap {
+    height: 4px;
+    background: var(--surface-2);
+    width: 100%;
+  }
+  .progress-fill {
+    height: 100%;
+    background: linear-gradient(90deg, #2563eb, #16a34a);
+    width: 0%;
+    transition: width 0.25s ease;
+  }
+
+  .container {
+    max-width: 1050px;
+    margin: 16px auto 0;
+    padding: 0 16px;
+  }
+
+  /* Filter tabs */
+  .tabs {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-bottom: 12px;
+  }
+  .tab {
+    border: 1px solid var(--border);
+    background: var(--surface);
+    color: var(--text);
+    border-radius: 999px;
+    padding: 6px 13px;
+    font-size: 12.5px;
+    font-weight: 700;
+    cursor: pointer;
+  }
+  .tab.active {
+    background: var(--text);
+    color: var(--surface);
+    border-color: var(--text);
+  }
+  .type-filters {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    align-items: center;
+    margin-bottom: 16px;
+    font-size: 12.5px;
+  }
+  .chip {
+    border: 1px solid var(--border);
+    background: var(--surface);
+    color: var(--muted);
+    border-radius: 8px;
+    padding: 4px 10px;
+    cursor: pointer;
+    font-weight: 600;
+  }
+  .chip.active {
+    background: #dbeafe;
+    color: #1e40af;
+    border-color: #60a5fa;
+  }
+  body.dark .chip.active {
+    background: rgba(37,99,235,0.28);
+    color: #93c5fd;
+  }
+
+  /* Lesson Section */
+  .lesson-card {
+    margin-bottom: 28px;
+  }
+  .lesson-banner {
+    color: #fff;
+    border-radius: 14px;
+    padding: 16px 20px;
+    margin-bottom: 12px;
+    box-shadow: var(--shadow);
+  }
+  .lesson-banner-top {
+    display: flex;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 8px;
+    font-size: 12px;
+    opacity: 0.95;
+    margin-bottom: 4px;
+  }
+  .lesson-pill {
+    background: rgba(255,255,255,0.22);
+    border-radius: 999px;
+    padding: 2px 10px;
+    font-weight: 700;
+  }
+  .lesson-banner h2 {
+    margin: 4px 0 2px;
+    font-size: 19px;
+  }
+  .lesson-banner .en {
+    font-size: 13px;
+    opacity: 0.92;
+    direction: ltr;
+    text-align: left;
+  }
+
+  .sub-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    background: var(--surface-2);
+    border-right: 4px solid var(--primary);
+    border-radius: 8px;
+    padding: 7px 12px;
+    margin: 14px 0 10px;
+    font-weight: 700;
+    font-size: 13.5px;
+  }
+
+  /* Question Cards */
+  .q-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 12px 14px;
+    margin-bottom: 10px;
+    box-shadow: var(--shadow);
+    transition: border-color 0.2s ease, background 0.2s ease;
+  }
+  .q-card.mcq { border-left: 4px solid #16a34a; }
+  .q-card.essay { border-left: 4px solid #2563eb; }
+  .q-card.code { border-left: 4px solid #d97706; }
+
+  .q-card.status-correct { border-color: var(--ok-border); background: var(--ok-bg); }
+  .q-card.status-wrong { border-color: var(--bad-border); background: var(--bad-bg); }
+  .q-card.status-partial { border-color: var(--warn-border); background: var(--warn-bg); }
+
+  .q-head {
+    display: flex;
+    align-items: flex-start;
+    gap: 8px;
+    direction: ltr;
+  }
+  .q-badge {
+    flex-shrink: 0;
+    min-width: 44px;
+    text-align: center;
+    font-size: 11.5px;
+    font-weight: 800;
+    padding: 2px 7px;
+    border-radius: 6px;
+    background: var(--surface-2);
+    color: var(--text);
+    border: 1px solid var(--border);
+  }
+  .q-text {
+    flex: 1;
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--text);
+    text-align: left;
+  }
+  .type-pill {
+    flex-shrink: 0;
+    font-size: 10.5px;
+    font-weight: 700;
+    padding: 2px 8px;
+    border-radius: 999px;
+    text-transform: uppercase;
+  }
+  .pill-mcq { background: #dcfce7; color: #166534; }
+  .pill-essay { background: #dbeafe; color: #1e40af; }
+  .pill-code { background: #fef3c7; color: #92400e; }
+
+  /* MCQ Options */
+  .opt-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+    margin-top: 10px;
+    direction: ltr;
+  }
+  @media (max-width: 640px) {
+    .opt-grid { grid-template-columns: 1fr; }
+  }
+  .opt-btn {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    width: 100%;
+    text-align: left;
+    border: 1px solid var(--border);
+    background: var(--surface-2);
+    color: var(--text);
+    border-radius: 8px;
+    padding: 8px 11px;
+    font-size: 13px;
+    cursor: pointer;
+    font-family: inherit;
+    transition: background 0.15s, border-color 0.15s;
+  }
+  .opt-btn:hover { border-color: var(--primary); }
+  .opt-btn.selected {
+    border-color: var(--primary);
+    background: rgba(37,99,235,0.12);
+    font-weight: 700;
+  }
+  .opt-btn.is-correct-ans {
+    border-color: var(--ok) !important;
+    background: rgba(22,163,74,0.18) !important;
+    font-weight: 700;
+  }
+  .opt-btn.is-wrong-choice {
+    border-color: var(--bad) !important;
+    background: rgba(220,38,38,0.18) !important;
+    text-decoration: line-through;
+  }
+
+  /* Essay / Code textarea */
+  .ans-input {
+    width: 100%;
+    min-height: 76px;
+    margin-top: 10px;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 9px 11px;
+    font-size: 13px;
+    color: var(--text);
+    background: var(--surface-2);
+    resize: vertical;
+    font-family: inherit;
+    direction: ltr;
+    text-align: left;
+  }
+  .ans-input.code-input {
+    font-family: Consolas, 'Courier New', monospace;
+    min-height: 98px;
+    font-size: 12.5px;
+  }
+  .ans-input:focus {
+    outline: none;
+    border-color: var(--primary);
+    box-shadow: 0 0 0 2px rgba(37,99,235,0.2);
+  }
+
+  /* Feedback & Model Answer Box */
+  .feedback-row {
+    margin-top: 8px;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    font-size: 12.5px;
+    font-weight: 700;
+  }
+  .fb-ok { color: var(--ok); }
+  .fb-bad { color: var(--bad); }
+  .fb-warn { color: var(--warn); }
+
+  .model-box {
+    display: none;
+    margin-top: 8px;
+    padding: 10px 12px;
+    border-radius: 8px;
+    border: 1px dashed var(--primary);
+    background: rgba(37,99,235,0.06);
+    direction: ltr;
+    text-align: left;
+  }
+  .model-box.visible { display: block; }
+  .model-label {
+    font-size: 11px;
+    font-weight: 800;
+    color: var(--primary);
+    text-transform: uppercase;
+    margin-bottom: 4px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+  .model-text {
+    white-space: pre-wrap;
+    font-size: 12.8px;
+    color: var(--text);
+    margin: 0;
+    font-family: inherit;
+  }
+  .model-text.code-ans {
+    font-family: Consolas, 'Courier New', monospace;
+    font-size: 12.2px;
+  }
+  .self-grade-btns {
+    display: flex;
+    gap: 6px;
+    align-items: center;
+    margin-top: 8px;
+    direction: rtl;
+  }
+  .self-grade-btns span { font-size: 12px; color: var(--muted); font-weight: 600; }
+  .sg-btn {
+    border: 1px solid var(--border);
+    background: var(--surface);
+    color: var(--text);
+    border-radius: 6px;
+    padding: 3px 10px;
+    font-size: 12px;
+    font-weight: 700;
+    cursor: pointer;
+    font-family: inherit;
+  }
+  .sg-btn.sg-ok.active { background: var(--ok); color: #fff; border-color: var(--ok); }
+  .sg-btn.sg-bad.active { background: var(--bad); color: #fff; border-color: var(--bad); }
+
+  /* Per-lesson footer action bar */
+  .lesson-actions {
+    background: var(--surface);
+    border: 2px solid var(--border);
+    border-radius: 12px;
+    padding: 14px 16px;
+    margin-top: 14px;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    box-shadow: var(--shadow);
+  }
+  .lesson-action-btns {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  .lesson-result {
+    font-size: 13.5px;
+    font-weight: 700;
+    color: var(--text);
+  }
+  .lesson-result small {
+    display: block;
+    color: var(--muted);
+    font-weight: 600;
+    font-size: 11.5px;
+  }
+
+  .hidden { display: none !important; }
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="topbar-inner">
+    <div class="brand">
+      <h1>بنك أسئلة React.js — Unit 17 التفاعلي (200 سؤال)</h1>
+      <small>حلّ مباشرةً على المتصفح مع تصحيح فوري وحفظ تلقائي لتقدّمك (LocalStorage)</small>
+    </div>
+    <div class="top-actions">
+      <span class="score-pill" id="globalProgress">تم الحل: 0 / 200</span>
+      <span class="score-pill" id="globalScore">النتيجة: —</span>
+      <button class="btn btn-soft" id="themeBtn" onclick="toggleTheme()">🌙 الوضع الليلي</button>
+    </div>
+  </div>
+  <div class="progress-wrap"><div class="progress-fill" id="progressBar"></div></div>
+</header>
+
+<main class="container">
+  <div class="tabs" id="lessonTabs"></div>
+  <div class="type-filters">
+    <strong>عرض نوع الأسئلة:</strong>
+    <button class="chip active" data-type="all" onclick="setTypeFilter('all')">الكل (200)</button>
+    <button class="chip" data-type="mcq" onclick="setTypeFilter('mcq')">اختيار من متعدد (60)</button>
+    <button class="chip" data-type="essay" onclick="setTypeFilter('essay')">مقالي نظري (93)</button>
+    <button class="chip" data-type="code" onclick="setTypeFilter('code')">أكواد وأوامر (47)</button>
+    <button class="btn btn-soft" style="margin-right:auto; font-size:11.5px; padding:4px 10px;" onclick="resetAll()">مسح جميع الإجابات</button>
+  </div>
+
+  <div id="lessonsRoot"></div>
+</main>
+
+<script>
+const LESSONS = [{"num":1,"arTitle":"الدرس الأول: مقدمة عن React.js والـ Virtual DOM والـ Vite والـ JSX","enTitle":"Lesson 1: Introduction to React","topics":"React.js Basics & History · Virtual DOM · Node.js & Vite · Hello World · JSX","color":"#1e3a8a","bgLight":"#eff6ff","border":"#bfdbfe"},{"num":2,"arTitle":"الدرس الثاني: بناء وتنسيق الواجهات — Components & Props & Styling","enTitle":"Lesson 2: Rendering UI with React","topics":"Functional & Class Components · Parent-Child & Props · Lists & Conditional Rendering · CSS / Bootstrap / Tailwind","color":"#0f766e","bgLight":"#f0fdfa","border":"#99f6e4"},{"num":3,"arTitle":"الدرس الثالث: إدارة الحالة والبيانات — State Management","enTitle":"Lesson 3: State Management","topics":"State vs Props · useState & Class State · Async & Batching · Re-renders · Lifting State Up · Prop Drilling","color":"#6d28d9","bgLight":"#f5f3ff","border":"#ddd6fe"},{"num":4,"arTitle":"الدرس الرابع: الخطافات — React Hooks","enTitle":"Lesson 4: Hooks","topics":"Rules of Hooks · useState · useReducer · useContext · useEffect & Lifecycle Methods","color":"#b45309","bgLight":"#fffbeb","border":"#fde68a"},{"num":5,"arTitle":"الدرس الخامس: التوجيه وتصميم التطبيقات — React Router","enTitle":"Lesson 5: Manage App Location with React Router","topics":"SPA & Client-side Routing · BrowserRouter, Routes, Route · Link & NavLink · useParams · useNavigate · 404 · Nested Routes & Outlet · SSR/Next.js","color":"#be123c","bgLight":"#fff1f2","border":"#fecdd3"}];
+const QUESTIONS = [{"id":1,"lesson":1,"type":"mcq","text":"ReactJS is primarily used for:","options":["A) Backend development","B) Database management","C) Building user interfaces","D) Server configuration"],"correct":"C"},{"id":2,"lesson":1,"type":"mcq","text":"Which company maintains React.js?","options":["A) Google","B) Microsoft","C) Facebook","D) Amazon"],"correct":"C"},{"id":3,"lesson":1,"type":"mcq","text":"What does the Virtual DOM do?","options":["A) Replaces the real DOM entirely","B) Updates only the changed parts of the real DOM","C) Slows down rendering performance","D) Converts JSX to HTML"],"correct":"B"},{"id":4,"lesson":1,"type":"mcq","text":"Which tool is recommended for creating a React app with fast development speed?","options":["A) Webpack","B) Gulp","C) Grunt","D) Vite"],"correct":"D"},{"id":5,"lesson":1,"type":"mcq","text":"What is JSX?","options":["A) A JavaScript testing framework","B) A syntax extension for JavaScript that allows HTML-like code","C) A database query language","D) A state management library"],"correct":"B"},{"id":6,"lesson":1,"type":"mcq","text":"Which command starts a React development server after creating a project with Vite?","options":["A) npm start","B) npm serve","C) npm build","D) npm run dev"],"correct":"D"},{"id":7,"lesson":1,"type":"mcq","text":"What is the main advantage of React's component-based architecture?","options":["A) Slower development time","B) Reusable and modular UI components","C) Incompatibility with other libraries","D) Increased server load"],"correct":"B"},{"id":8,"lesson":1,"type":"mcq","text":"What does npm install do in a React project?","options":["A) Starts the development server","B) Builds the production app","C) Installs project dependencies","D) Deletes node modules"],"correct":"C"},{"id":9,"lesson":1,"type":"mcq","text":"What is the purpose of export default in a React component?","options":["A) To make the component private","B) To allow importing the component in other files","C) To delete the component","D) To style the component"],"correct":"B"},{"id":10,"lesson":1,"type":"mcq","text":"Which file extension is commonly used for React component files that contain JSX?","options":["A) .jsx","B) .jpg","C) .json","D) .java"],"correct":"A"},{"id":11,"lesson":1,"type":"mcq","text":"React Native is used to build:","options":["A) Mobile applications","B) Databases","C) Web servers","D) CSS styles"],"correct":"A"},{"id":12,"lesson":1,"type":"mcq","text":"The default port for Vite is:","options":["A) 3000","B) 5173","C) 8080","D) 8000"],"correct":"B"},{"id":13,"lesson":1,"type":"mcq","text":"Vite supports frameworks like:","options":["A) Only React","B) Angular only","C) React, Vue, Svelte","D) Django"],"correct":"C"},{"id":14,"lesson":1,"type":"mcq","text":"JSX stands for:","options":["A) JavaScript XML","B) Java Syntax Extension","C) JSON XML","D) JS Extensions"],"correct":"A"},{"id":15,"lesson":1,"type":"mcq","text":"JSX allows embedding expressions with:","options":["A) Parentheses ()","B) Angle brackets <>","C) Square brackets []","D) Curly braces {}"],"correct":"D"},{"id":16,"lesson":1,"type":"mcq","text":"Which of the following best describes React's declarative approach to building UI?","options":["A) The developer manually updates the DOM step by step","B) The developer describes what the UI should look like and React updates the DOM","C) It requires jQuery to manipulate elements","D) It only works with class components"],"correct":"B"},{"id":179,"lesson":1,"type":"mcq","text":"Which command creates a new React project using Vite?","options":["A) npm create vite@latest","B) npm install react-app","C) npm run react","D) npm start vite"],"correct":"A"},{"id":180,"lesson":1,"type":"mcq","text":"Which file in a Vite React project renders the root component into the page?","options":["A) package.json","B) main.jsx","C) vite.config.js","D) node_modules"],"correct":"B"},{"id":184,"lesson":1,"type":"mcq","text":"Which rendering approach does a standard Vite React app use by default?","options":["A) Client-side rendering (CSR)","B) Server-side rendering (SSR)","C) Static file rendering only","D) Database rendering"],"correct":"A"},{"id":45,"lesson":1,"type":"essay","text":"Define React.js and explain why it is considered a JavaScript library rather than a framework.","modelAnswer":"React.js is an open-source front-end JavaScript library maintained by Facebook (Meta) for building user interfaces (UIs), especially SPAs, using reusable components. It is a library rather than a framework because it focuses only on the view/UI layer and leaves routing, state management, and HTTP requests up to the developer.","keywords":["library","facebook","ui","components","framework","view"]},{"id":46,"lesson":1,"type":"essay","text":"List three major companies that use React.js in their production applications.","modelAnswer":"Three major companies that use React.js are: Facebook (Meta), Instagram, and Netflix.","keywords":["facebook","instagram","netflix"]},{"id":47,"lesson":1,"type":"essay","text":"What is the Virtual DOM? Describe it in your own words.","modelAnswer":"The Virtual DOM is a lightweight, in-memory copy/representation of the real DOM. React uses it to detect changes and update only the parts of the real DOM that actually changed, improving performance.","keywords":["memory","copy","representation","real dom","changed","performance"]},{"id":48,"lesson":1,"type":"essay","text":"Explain what JSX stands for and what it allows developers to do.","modelAnswer":"JSX stands for JavaScript XML. It is a syntax extension for JavaScript that allows developers to write HTML-like code directly inside JavaScript files to describe UI components.","keywords":["javascript xml","syntax","html","javascript"]},{"id":49,"lesson":1,"type":"essay","text":"What is Vite, and why is it recommended for creating React applications?","modelAnswer":"Vite is a modern, fast build tool and development server for JavaScript frameworks (React, Vue, Svelte). It is recommended because it starts almost instantly, supports Hot Module Replacement (HMR), and provides a fast development experience.","keywords":["fast","dev","server","build","hmr","modern"]},{"id":50,"lesson":1,"type":"essay","text":"Describe the basic folder structure created when you run npm create vite@latest for a React project.","modelAnswer":"Basic Vite React folder structure:\n• index.html (entry HTML page)\n• package.json (dependencies and scripts)\n• vite.config.js (Vite configuration)\n• node_modules/ (installed packages)\n• public/ (static assets)\n• src/ (source code: main.jsx, App.jsx, index.css)","keywords":["src","app.jsx","main.jsx","package.json","index.html","vite.config"]},{"id":51,"lesson":1,"type":"essay","text":"What is the purpose of the export default statement in a React component file?","modelAnswer":"The export default statement makes a React component available as the default export of its file so it can be imported and reused in other files using `import ComponentName from \"./file\"`.","keywords":["import","other files","reuse","export"]},{"id":53,"lesson":1,"type":"essay","text":"What is the difference between React.js and React Native?","modelAnswer":"React.js is used for building web applications (runs in the browser and renders to the DOM), while React Native is used for building native mobile applications (iOS and Android) using native mobile UI components.","keywords":["web","mobile","ios","android","native","browser"]},{"id":54,"lesson":1,"type":"essay","text":"Explain the concept of \"declarative programming\" as used in React.","modelAnswer":"Declarative programming means developers describe WHAT the UI should look like for a given state, rather than writing step-by-step instructions (imperative) to manually manipulate the DOM. React handles the DOM updates automatically.","keywords":["describe","what","ui","state","react updates"]},{"id":55,"lesson":1,"type":"essay","text":"Explain how the Virtual DOM works step by step when a state change occurs in a React component.","modelAnswer":"1. First Render: React builds a Virtual DOM copy of the UI in memory.\n2. State/Props Change: React updates the Virtual DOM with the new data.\n3. Compare Changes (Diffing): React compares the old Virtual DOM with the new one.\n4. Update the Real DOM: React updates only the specific parts of the real page that changed.","keywords":["first render","change","compare","diff","only","real dom"]},{"id":56,"lesson":1,"type":"essay","text":"Compare React.js with traditional DOM manipulation (using plain JavaScript). What advantages does React offer?","modelAnswer":"With plain JavaScript, developers manually find and update DOM elements step by step (error-prone and slow for complex UIs). React uses a declarative approach, reusable components, and the Virtual DOM to automatically and efficiently update only what changed.","keywords":["manual","declarative","virtual dom","component","performance","reusable"]},{"id":58,"lesson":1,"type":"essay","text":"Explain the relationship between JSX and JavaScript. How does JSX get transformed before it runs in the browser?","modelAnswer":"JSX is a syntax extension of JavaScript, not valid browser JavaScript itself. Before running in the browser, a transpiler/preprocessor (like Babel or SWC via Vite) transforms JSX tags into regular JavaScript function calls (e.g., React.createElement).","keywords":["syntax","babel","transform","regular javascript","browser","createelement"]},{"id":59,"lesson":1,"type":"essay","text":"Discuss the advantages of the Virtual DOM in terms of performance, declarative programming, and cross-platform compatibility.","modelAnswer":"• Performance: Minimizes direct updates to the slow real DOM, making complex UI updates faster.\n• Declarative Programming: Developers describe the desired UI state and React updates it automatically.\n• Cross-Platform Compatibility: The Virtual DOM concept works across web (React.js), mobile (React Native), and desktop.","keywords":["performance","declarative","cross-platform","mobile","real dom"]},{"id":60,"lesson":1,"type":"essay","text":"What are the key features of React.js that make it popular among developers? Explain each feature briefly.","modelAnswer":"Key features of React.js:\n1. Component-Based Architecture (reusable, modular UI)\n2. Virtual DOM (fast rendering)\n3. Declarative Syntax (easier to read & maintain)\n4. Server-Side Rendering (new improvements in React 19)\n5. Large Ecosystem (huge library & community support).","keywords":["component","virtual dom","declarative","ssr","ecosystem"]},{"id":61,"lesson":1,"type":"essay","text":"Explain how React's component-based architecture promotes code reusability and maintainability.","modelAnswer":"Component-based architecture splits the UI into small, independent, reusable pieces. The same component can be reused multiple times with different data, and updating or fixing a bug only requires editing that single component—improving both reusability and maintainability.","keywords":["reusable","independent","modular","maintain","smaller"]},{"id":62,"lesson":1,"type":"essay","text":"Describe the difference between client-side rendering (CSR) and server-side rendering (SSR) in React applications.","modelAnswer":"In CSR (Client-Side Rendering), the browser downloads a minimal HTML page and JavaScript renders the UI on the client side. In SSR (Server-Side Rendering), the server generates the HTML page before sending it to the browser, improving initial load speed and SEO.","keywords":["client","browser","server","html","seo","load"]},{"id":63,"lesson":1,"type":"essay","text":"How does React 19 improve server-side rendering compared to previous versions?","modelAnswer":"React 19 improves SSR by generating HTML pages on the server more efficiently before they reach the browser, helping apps load faster and improving search engine visibility (SEO).","keywords":["server","html","faster","seo","search engine"]},{"id":64,"lesson":1,"type":"essay","text":"Explain the role of npm install and npm run dev in a Vite React project.","modelAnswer":"`npm install` downloads and installs all project dependencies listed in package.json into node_modules. `npm run dev` starts the Vite development server (usually at http://localhost:5173) with live reload / HMR.","keywords":["dependencies","node_modules","development server","5173","start"]},{"id":65,"lesson":1,"type":"essay","text":"Analyze the performance implications of using the Virtual DOM. In what scenarios might the Virtual DOM not provide significant performance benefits?","modelAnswer":"The Virtual DOM improves performance by batching changes and updating only changed nodes in the real DOM. However, for very simple/static pages with minimal updates, or very small DOM trees, the diffing overhead in memory may not offer significant performance gains over direct DOM updates.","keywords":["diff","overhead","static","simple","real dom","memory"]},{"id":66,"lesson":1,"type":"essay","text":"Compare React.js with at least two other JavaScript frameworks/libraries (e.g., Angular, Vue.js) in terms of architecture, performance, and learning curve.","modelAnswer":"• React vs Angular: React is a lightweight UI library (one-way data flow, JSX, gentler learning curve); Angular is a full MVC framework (TypeScript, built-in routing/forms, steeper curve).\n• React vs Vue.js: Both use a Virtual DOM and components; React uses JSX and has a larger ecosystem, while Vue uses HTML-based templates and is often easier for beginners.","keywords":["angular","vue","library","framework","learning curve","virtual dom"]},{"id":67,"lesson":1,"type":"essay","text":"Evaluate the suitability of React.js for different types of projects: single-page applications, mobile applications (with React Native), and server-rendered websites.","modelAnswer":"• SPAs: Ideal—fast client-side transitions and reusable components.\n• Mobile apps: Great with React Native, sharing React concepts to build native iOS/Android apps.\n• Server-rendered websites: Strong support via SSR features in React 19 and frameworks like Next.js for faster load times and SEO.","keywords":["spa","react native","mobile","ssr","next.js","seo"]},{"id":68,"lesson":1,"type":"essay","text":"Design a simple React application architecture that demonstrates the use of components, JSX, and the Virtual DOM. Explain your design decisions.","modelAnswer":"A simple architecture uses a root `App` component rendering child components like `Header`, `Content`, and `Footer`. Each component returns JSX describing its UI. When state changes inside `Content`, the Virtual DOM updates only the modified element instead of reloading the entire page.","keywords":["app","header","footer","jsx","virtual dom","component"]},{"id":69,"lesson":1,"type":"essay","text":"Critically analyze the statement: \"React is just a library, not a framework.\" Discuss the implications of this distinction.","modelAnswer":"Calling React a \"library, not a framework\" means it focuses strictly on building UI views rather than dictating the whole app structure. This gives developers flexibility to choose their own tools (e.g., React Router, Redux), though it requires more architectural decisions compared to an all-in-one framework like Angular.","keywords":["flexibility","ui","choose","router","redux","framework"]},{"id":57,"lesson":1,"type":"code","text":"Describe the process of setting up a React development environment from scratch, including installing Node.js and using Vite.","modelAnswer":"1. Download and install Node.js (which includes npm) from nodejs.org.\n2. Open terminal and run: `npm create vite@latest`\n3. Enter project name, select framework \"React\", select variant \"JavaScript\".\n4. Run: `cd <project-name>`\n5. Run: `npm install`\n6. Run: `npm run dev`\n7. Open http://localhost:5173 in the browser.","keywords":["node","npm create vite","react","cd","npm install","npm run dev"]},{"id":185,"lesson":1,"type":"code","text":"Write the commands to create a new React project named my-app using Vite and run it in the browser.","modelAnswer":"npm create vite@latest my-app -- --template react\ncd my-app\nnpm install\nnpm run dev","keywords":["npm create vite@latest","my-app","cd","npm install","npm run dev"]},{"id":186,"lesson":1,"type":"code","text":"Write a functional component named Hello that displays \"Hello World\" using JSX, and export it.","modelAnswer":"export default function Hello() {\n  return <h1>Hello World</h1>;\n}","keywords":["export default","function hello","return","hello world"]},{"id":197,"lesson":1,"type":"code","text":"Convert this HTML to a React component: <div class=\"card\"><h2>Title</h2><p>Text</p></div>. State what must change.","modelAnswer":"export default function Card() {\n  return (\n    <div className=\"card\">\n      <h2>Title</h2>\n      <p>Text</p>\n    </div>\n  );\n}\nChanges required:\n1. Wrap the HTML in a functional component that returns JSX.\n2. Change `class` to `className` (since `class` is a reserved keyword in JavaScript).","keywords":["classname","return","function","card"]},{"id":17,"lesson":2,"type":"mcq","text":"What are React components?","options":["A) A database used to store UI data","B) Reusable and independent pieces of UI","C) Only CSS files","D) Server configuration files"],"correct":"B"},{"id":18,"lesson":2,"type":"mcq","text":"Why use components in React?","options":["A) To increase complexity","B) To avoid JSX","C) To slow down development","D) To promote reusability and maintainability"],"correct":"D"},{"id":19,"lesson":2,"type":"mcq","text":"Which keyword is required for class components?","options":["A) function","B) new Component()","C) extends React.Component","D) React.createClass()"],"correct":"C"},{"id":20,"lesson":2,"type":"mcq","text":"How do parent components pass data to children?","options":["A) Using state","B) Using refs","C) Using props","D) Using context"],"correct":"C"},{"id":21,"lesson":2,"type":"mcq","text":"Can child components modify props received from parents?","options":["A) Yes, always","B) Only with hooks","C) Only in class components","D) No, props are immutable"],"correct":"D"},{"id":22,"lesson":2,"type":"mcq","text":"How are inline styles applied in React?","options":["A) As strings (style=\"color: red\")","B) As JavaScript objects (style={{ color: \"red\" }})","C) Using external CSS only","D) None of the above"],"correct":"B"},{"id":23,"lesson":2,"type":"mcq","text":"Where should global CSS files be imported?","options":["A) Only in child components","B) In the main entry file (e.g., main.jsx)","C) Only in class components","D) Nowhere"],"correct":"B"},{"id":24,"lesson":2,"type":"mcq","text":"How can Bootstrap be added to a React app?","options":["A) Only via CDN","B) Only via npm/yarn","C) Both CDN and npm/yarn","D) Neither"],"correct":"C"},{"id":25,"lesson":2,"type":"mcq","text":"What is Tailwind CSS?","options":["A) A JavaScript framework","B) A utility-first CSS framework","C) A state management tool","D) A React hook"],"correct":"B"},{"id":26,"lesson":2,"type":"mcq","text":"How are Tailwind classes applied in React?","options":["A) Using style attribute","B) Using id attribute","C) Using inline JavaScript","D) Using className attribute"],"correct":"D"},{"id":27,"lesson":2,"type":"mcq","text":"What is the correct way to add a CSS class to a JSX element?","options":["A) class=\"box\"","B) className=\"box\"","C) css=\"box\"","D) style=\"box\""],"correct":"B"},{"id":181,"lesson":2,"type":"mcq","text":"Which command adds Bootstrap to a React project using a package manager?","options":["A) npm install bootstrap","B) npm run bootstrap","C) npm create bootstrap","D) npm start bootstrap"],"correct":"A"},{"id":71,"lesson":2,"type":"essay","text":"List three advantages of using React components in web development.","modelAnswer":"Three advantages of React components:\n1. Reusability across the app.\n2. Easier maintainability (fix/update in one place).\n3. Breaks complex UIs into smaller, manageable pieces (modularity).","keywords":["reusab","maintain","smaller","modular"]},{"id":72,"lesson":2,"type":"essay","text":"What is the difference between a functional component and a class component?","modelAnswer":"Functional components are simple JavaScript functions that accept props and return JSX (preferred, concise, use Hooks). Class components are ES6 classes that `extends React.Component`, must have a `render()` method, and support inheritance and `this.state`.","keywords":["function","class","extends react.component","render","hooks"]},{"id":73,"lesson":2,"type":"essay","text":"Explain what props are in React and how they are used.","modelAnswer":"Props (properties) are immutable (read-only) values passed from a parent component to a child component as attributes. They allow components to display dynamic data and be reused with different content.","keywords":["immutable","read-only","parent","child","attributes"]},{"id":75,"lesson":2,"type":"essay","text":"How do you apply global CSS styles in a React application?","modelAnswer":"Create a separate CSS file (e.g., `style.css` or `index.css`) with your global styles, then import it in your main entry file (e.g., `main.jsx` or `App.jsx`) using `import \"./style.css\";`.","keywords":["css file","import","main.jsx"]},{"id":76,"lesson":2,"type":"essay","text":"What is Bootstrap, and how can it be integrated into a React app?","modelAnswer":"Bootstrap is a popular CSS/JS framework with pre-styled responsive components and grid layouts. It can be integrated into React either via a **CDN** (adding `<link>` and `<script>` tags in `index.html`) or via a **package manager** (`npm install bootstrap` and importing CSS/JS in `main.jsx`).","keywords":["cdn","npm","bootstrap","index.html","main.jsx"]},{"id":77,"lesson":2,"type":"essay","text":"What is Tailwind CSS, and what makes it different from traditional CSS frameworks?","modelAnswer":"Tailwind CSS is a **utility-first CSS framework**. Unlike traditional frameworks (like Bootstrap) that give pre-built components (e.g., `.btn`, `.card`), Tailwind provides small low-level utility classes (e.g., `text-3xl`, `bg-red-600`, `p-4`) to build custom designs directly in markup.","keywords":["utility-first","classes","custom","pre-built"]},{"id":78,"lesson":2,"type":"essay","text":"Explain the parent-child relationship in React components.","modelAnswer":"In React, components can be nested inside other components to form a hierarchy. The outer component is the **parent**, and the inner component is the **child**. Parents pass data down to children using props (one-way data flow).","keywords":["nested","parent","child","hierarchy","props"]},{"id":79,"lesson":2,"type":"essay","text":"What is the purpose of the ReactDOM.render() method?","modelAnswer":"`ReactDOM.render()` is the bridge between React and the real browser DOM. It takes a React element/component and renders (injects) it into a specified container element in the HTML page (in React 18+, `ReactDOM.createRoot().render()` is used).","keywords":["dom","inject","html","render","element"]},{"id":80,"lesson":2,"type":"essay","text":"Compare functional components and class components in React. When would you choose one over the other?","modelAnswer":"Functional components are simpler, shorter, more efficient, and use Hooks for state/effects—making them the modern standard. Class components use ES6 classes (`extends React.Component`) and `this.state`; they are mainly encountered in legacy React codebases.","keywords":["functional","class","hooks","legacy","efficient"]},{"id":82,"lesson":2,"type":"essay","text":"Describe the different methods of styling React components: inline styles, JavaScript objects and global CSS files. What are the pros and cons of each?","modelAnswer":"• Inline Styles: Written as `style={{ color: \"red\" }}`. Quick and scoped, but no pseudo-classes/media queries and harder to maintain.\n• JavaScript Objects: Store style object in a variable (`const style = {...}`) and pass `style={style}`. Cleaner than inline, still lacks full CSS features.\n• Global CSS Files: Separate `.css` imported in `main.jsx`. Supports full CSS, easy to reuse, but risk of class name collisions across components.","keywords":["inline","object","global","pros","cons","collision"]},{"id":83,"lesson":2,"type":"essay","text":"How can you integrate Bootstrap into a React application using both a CDN and a package manager? Compare the two approaches.","modelAnswer":"• CDN: Add `<link>` and `<script>` tags inside `index.html`. Fast setup, no build step, but requires internet and cannot be easily tree-shaken.\n• Package Manager: Run `npm install bootstrap` and import in `main.jsx` (`import \"bootstrap/dist/css/bootstrap.min.css\"`). Works offline, version-controlled, bundled with Vite.","keywords":["cdn","index.html","npm install bootstrap","offline","main.jsx"]},{"id":85,"lesson":2,"type":"essay","text":"What are the advantages of using React components for building user interfaces? Discuss reusability, maintainability, and composition.","modelAnswer":"• Reusability: Build a component once (e.g., Card, Button) and reuse it anywhere with different props.\n• Maintainability: Isolated components are easier to read, test, debug, and update.\n• Composition: Small simple components can be combined inside parents to form complex UIs.","keywords":["reusab","maintain","composition","combine"]},{"id":90,"lesson":2,"type":"essay","text":"Analyze the performance differences between functional and class components in React. Why does React recommend functional components with Hooks?","modelAnswer":"Functional components avoid ES6 class/instance overhead, produce cleaner and smaller bundles, and work seamlessly with Hooks for state and side effects. Therefore React recommends functional components with Hooks for modern development.","keywords":["hooks","overhead","class","smaller","modern"]},{"id":91,"lesson":2,"type":"essay","text":"Evaluate the different styling approaches in React (inline styles, global CSS, Bootstrap, Tailwind CSS). Which approach is best for a large project and why?","modelAnswer":"• Inline/JS objects: Best only for quick dynamic styles.\n• Global CSS: Easy for small apps, but risks naming conflicts in large apps.\n• Bootstrap: Fast for consistent pre-built UI.\n• Tailwind CSS: Often best for large projects due to highly customizable utility classes, consistency, and tiny purged production bundles.","keywords":["tailwind","bootstrap","global","large","conflict"]},{"id":92,"lesson":2,"type":"essay","text":"Design a complex React component hierarchy for a dashboard application. Include at least three levels of nesting and explain how props flow through the hierarchy.","modelAnswer":"Example 3-level dashboard hierarchy:\nLevel 1: `DashboardApp` (holds user/stats data)\n  → Level 2: `Sidebar` (receives `links`, `activeItem`) & `MainContent` (receives `user`, `stats`)\n    → Level 3: `StatCard` (receives `title`, `value`).\nProps flow strictly downward from parent to child at each level.","keywords":["dashboard","level","props","down","parent","child"]},{"id":93,"lesson":2,"type":"essay","text":"Critically assess the use of Bootstrap versus Tailwind CSS in React projects. Consider factors like bundle size, customization, learning curve, and maintainability.","modelAnswer":"• Bundle size: Tailwind purges unused utilities for very small builds; Bootstrap ships more CSS unless customized.\n• Customization: Tailwind offers total design freedom; Bootstrap looks uniform unless overridden.\n• Learning curve: Bootstrap is faster to pick up with ready components; Tailwind requires learning utility classes.\n• Maintainability: Both scale well, though Tailwind avoids hunting through separate CSS files.","keywords":["bundle","customiz","learning curve","maintain","bootstrap","tailwind"]},{"id":198,"lesson":2,"type":"essay","text":"Design a component hierarchy for a simple blog page (App, Header, PostList, Post, Footer). Explain how props flow through it.","modelAnswer":"Hierarchy:\n`App` (holds `posts` array & `siteTitle`)\n ├── `Header` (receives `title` prop)\n ├── `PostList` (receives `posts` prop)\n │    └── `Post` (rendered via `map()`, receives `title` & `content` props)\n └── `Footer` (receives `year` / copyright prop)\nData flows downward via props from `App` to children.","keywords":["app","header","postlist","post","footer","props"]},{"id":70,"lesson":2,"type":"code","text":"What are React components? Give an example of a simple functional component.","modelAnswer":"React components are reusable, independent building blocks of a UI (like custom HTML elements).\nExample:\nfunction Welcome() {\n  return <h1>Welcome Message!</h1>;\n}","keywords":["reusable","function","return","ui"]},{"id":74,"lesson":2,"type":"code","text":"What is inline styling in React? Provide a simple example.","modelAnswer":"Inline styling applies CSS directly to a JSX element via the `style` attribute using a JavaScript object with camelCase property names.\nExample:\n<h1 style={{ color: \"red\", fontSize: \"24px\" }}>Hello</h1>","keywords":["style={{","camelcase","object"]},{"id":81,"lesson":2,"type":"code","text":"Explain how data is passed from a parent component to a child component using props. Provide a code example.","modelAnswer":"A parent passes data as attributes, and the child receives them in its `props` parameter:\nfunction Greeting(props) {\n  return <h1>Hello, {props.name}!</h1>;\n}\nfunction App() {\n  return <Greeting name=\"Ali\" />;\n}","keywords":["props.name","function","greeting","app"]},{"id":84,"lesson":2,"type":"code","text":"Explain how Tailwind CSS works with React and Vite. What configuration steps are required?","modelAnswer":"With Vite and Tailwind v4:\n1. Terminal: `npm install tailwindcss @tailwindcss/vite`\n2. `vite.config.js`: import `tailwindcss` from `@tailwindcss/vite` and add `tailwindcss()` to `plugins: [react(), tailwindcss()]`.\n3. `index.css`: add `@import \"tailwindcss\";`\n4. Use utility classes in JSX with `className`.","keywords":["@tailwindcss/vite","vite.config.js","plugins","@import","classname"]},{"id":86,"lesson":2,"type":"code","text":"Describe how to create a component hierarchy where a parent component passes multiple props to multiple child components.","modelAnswer":"A parent component renders multiple child components and passes different attributes (props) to each:\nfunction App() {\n  return (\n    <div>\n      <Header title=\"My Site\" user=\"Sara\" />\n      <Profile name=\"Sara\" age={22} />\n    </div>\n  );\n}","keywords":["parent","child","props","return"]},{"id":87,"lesson":2,"type":"code","text":"Explain how the same component can be reused several times with different props. Give a code example.","modelAnswer":"You pass different prop values each time you render the component:\nfunction Card({ title, price }) {\n  return <div><h3>{title}</h3><p>${price}</p></div>;\n}\n// Reuse:\n<Card title=\"Phone\" price={500} />\n<Card title=\"Laptop\" price={1200} />","keywords":["title","props","reuse","return"]},{"id":88,"lesson":2,"type":"code","text":"How do you conditionally render components in React? Provide examples.","modelAnswer":"Use JavaScript conditional expressions inside JSX:\n1. Ternary operator: `{isLoggedIn ? <Dashboard /> : <Login />}`\n2. Logical AND: `{hasError && <p>Error!</p>}`\n3. `if` statement before `return`.","keywords":["?","&&","if","return"]},{"id":89,"lesson":2,"type":"code","text":"Explain how to render a list of items in React using the map() method. What is the importance of the key prop?","modelAnswer":"Use the `map()` method to transform an array of data into JSX elements:\n{items.map((item) => <li key={item.id}>{item.name}</li>)}\nThe `key` prop uniquely identifies each item so React can efficiently track, update, add, or remove items during re-renders.","keywords":["map(","key","unique","track"]},{"id":187,"lesson":2,"type":"code","text":"Write a component named Welcome that receives a name prop and displays it. Show how the component is used.","modelAnswer":"function Welcome(props) {\n  return <h1>Welcome, {props.name}!</h1>;\n}\n// Usage:\n<Welcome name=\"Ahmed\" />","keywords":["function welcome","props.name","<welcome","name="]},{"id":188,"lesson":2,"type":"code","text":"Write a JSX line that displays an h1 element with blue text using an inline style.","modelAnswer":"<h1 style={{ color: \"blue\" }}>Hello</h1>","keywords":["style={{","color","blue","<h1"]},{"id":189,"lesson":2,"type":"code","text":"Write the steps to add Bootstrap to a React project using npm and apply a Bootstrap button.","modelAnswer":"1. Terminal: `npm install bootstrap`\n2. In `main.jsx`: `import \"bootstrap/dist/css/bootstrap.min.css\";`\n3. In a component:\n`<button className=\"btn btn-primary\">Click Me</button>`","keywords":["npm install bootstrap","import","btn btn-primary","classname"]},{"id":28,"lesson":3,"type":"mcq","text":"What is state in React?","options":["A) A function that returns JSX","B) An object that holds dynamic data for a component","C) A way to style components","D) A lifecycle method"],"correct":"B"},{"id":29,"lesson":3,"type":"mcq","text":"How do you update state in a functional component that uses useState?","options":["A) Using this.setState()","B) By assigning a new value directly (count = count + 1)","C) By calling the setter function returned by useState","D) Using props.update()"],"correct":"C"},{"id":30,"lesson":3,"type":"mcq","text":"Props in React are:","options":["A) Mutable and can be changed by child components","B) Used only for styling","C) Read-only and passed from parent to child","D) Only usable in class components"],"correct":"C"},{"id":31,"lesson":3,"type":"mcq","text":"What is the correct way to pass props to a child component?","options":["A) <Child {name: \"Shams\"} />","B) <Child name=\"Shams\" />","C) <Child props={name: \"Shams\"} />","D) <Child => name=\"Shams\" />"],"correct":"B"},{"id":32,"lesson":3,"type":"mcq","text":"What is the purpose of lifting state up?","options":["A) To reduce the number of components","B) To share state between sibling components via a parent","C) To improve performance by minimizing re-renders","D) To avoid using hooks"],"correct":"B"},{"id":33,"lesson":3,"type":"mcq","text":"What happens when a component's state changes?","options":["A) The component is destroyed","B) The props are automatically updated","C) The component re-renders","D) Nothing happens"],"correct":"C"},{"id":34,"lesson":3,"type":"mcq","text":"Which of the following can be passed to a component as props?","options":["A) Only strings","B) Only numbers","C) Strings, numbers, arrays, objects and functions","D) Nothing, props cannot carry data"],"correct":"C"},{"id":35,"lesson":3,"type":"mcq","text":"How should state be changed so that React re-renders the component?","options":["A) By assigning a new value directly","B) By using the setter function","C) By reloading the page","D) By editing the DOM manually"],"correct":"B"},{"id":36,"lesson":3,"type":"mcq","text":"Which of the following is a state management solution?","options":["A) useEffect","B) useMemo","C) useRef","D) Redux"],"correct":"D"},{"id":37,"lesson":3,"type":"mcq","text":"When should you use props over state?","options":["A) When data needs to change frequently","B) When data is passed from parent to child and should not change","C) When you need to modify data inside a component","D) When using class components only"],"correct":"B"},{"id":38,"lesson":3,"type":"mcq","text":"Which statement about state updates in React is correct?","options":["A) They always happen immediately and synchronously","B) They may be batched and applied asynchronously","C) They can only be triggered once per component","D) They only work inside class components"],"correct":"B"},{"id":94,"lesson":3,"type":"essay","text":"Explain what happens to the child components when the state of a parent component changes. How does this affect rendering?","modelAnswer":"When a parent component's state changes, React re-renders the parent and, by default, also re-renders its child components with the updated props. This ensures the UI stays in sync, though tools like `React.memo` can optimize unnecessary child re-renders.","keywords":["re-render","child","props","parent"]},{"id":95,"lesson":3,"type":"essay","text":"Define state in React and explain how it differs from props.","modelAnswer":"State is dynamic, internal data owned and managed by a component that can change over time and trigger re-renders. Props are read-only (immutable) data passed into a component from its parent.","keywords":["dynamic","internal","change","read-only","immutable","parent"]},{"id":98,"lesson":3,"type":"essay","text":"What is \"lifting state up\" in React? Why is it useful?","modelAnswer":"Lifting state up means moving shared state from sibling components up to their closest common ancestor (parent) component. It is useful because it gives siblings a single source of truth via props and keeps their data in sync.","keywords":["common ancestor","parent","sibling","share","sync"]},{"id":99,"lesson":3,"type":"essay","text":"Define prop drilling and explain why it can be problematic.","modelAnswer":"Prop drilling is passing data/props through many layers of intermediate nested components just so a deeply nested child can use them. It makes code harder to read, maintain, and refactor.","keywords":["layers","nested","intermediate","maintain","read"]},{"id":100,"lesson":3,"type":"essay","text":"What is the Context API, and how does it help with state management?","modelAnswer":"The Context API is a built-in React feature that lets you share global data (like theme, user, or language) across a component tree without manually passing props through every level—solving prop drilling.","keywords":["global","share","tree","prop drilling"]},{"id":101,"lesson":3,"type":"essay","text":"Why do React components re-render when state or props change?","modelAnswer":"Because React follows the model `UI = f(state, props)`. Whenever state or props change, React re-runs the component function to calculate the updated Virtual DOM and reflect the new data on the screen.","keywords":["ui","virtual dom","sync","update","re-run"]},{"id":102,"lesson":3,"type":"essay","text":"List three examples of data that should be stored in component state.","modelAnswer":"Examples of data for state:\n1. Form input values.\n2. Toggle/modal open-close status.\n3. Counter values or shopping cart items.","keywords":["form","input","toggle","counter","cart"]},{"id":103,"lesson":3,"type":"essay","text":"List three examples of data that should be passed as props rather than stored in state.","modelAnswer":"Examples of data for props:\n1. Configuration/labels passed from parent (e.g., button text, card title).\n2. Callback functions (e.g., `onClick`, `onSubmit`).\n3. Read-only data fetched/owned by a parent component.","keywords":["callback","title","parent","read-only"]},{"id":104,"lesson":3,"type":"essay","text":"What happens when you call the state update function (e.g., setCount) in a functional component?","modelAnswer":"Calling the setter function (e.g., `setCount(newVal)`) queues a state update, schedules a re-render of the component (often batched asynchronously for performance), and updates the UI with the new value via the Virtual DOM.","keywords":["queue","re-render","batch","async","ui"]},{"id":107,"lesson":3,"type":"essay","text":"Compare state management in functional components (with Hooks) versus class components. What are the advantages and disadvantages of each approach?","modelAnswer":"• Functional (Hooks): Less boilerplate, easier to read/reuse logic, no `this` binding confusion (recommended).\n• Class (`this.state` / `setState`): More verbose, requires `constructor`/`super`/`this`, offers explicit lifecycle methods.","keywords":["hooks","this","boilerplate","lifecycle","class"]},{"id":109,"lesson":3,"type":"essay","text":"Explain prop drilling and its drawbacks. How can the Context API or Redux help avoid prop drilling?","modelAnswer":"Prop drilling forces intermediate components to forward props they do not use, hurting readability and maintainability. Context API and Redux provide a centralized store/provider so deeply nested components can read shared data directly.","keywords":["intermediate","centralized","context","redux","direct"]},{"id":110,"lesson":3,"type":"essay","text":"Discuss the asynchronous nature of state updates in React. What are the implications for developers?","modelAnswer":"State updates in React are asynchronous and may be batched together before re-rendering. Developers should NOT rely on reading the updated state variable immediately on the next line after calling `setState`; instead use the functional updater form `setCount(prev => prev + 1)` when the new value depends on the old one.","keywords":["async","batch","prev","immediately","re-render"]},{"id":111,"lesson":3,"type":"essay","text":"Explain how React batches state updates for performance optimization. What is the impact on multiple setState calls?","modelAnswer":"Batching means React groups multiple state update calls inside the same event handler into a single re-render instead of re-rendering after every single call. This reduces DOM work and improves performance.","keywords":["group","multiple","single re-render","performance"]},{"id":114,"lesson":3,"type":"essay","text":"Trace step by step what happens when a user clicks a button that updates state in a functional component.","modelAnswer":"1. User clicks button.\n2. `onClick` event handler runs.\n3. Setter function (e.g., `setCount`) is called.\n4. React queues the state update and schedules a re-render.\n5. Component function re-executes with the new state.\n6. React diffs old vs new Virtual DOM.\n7. Only the changed real DOM element updates.","keywords":["click","onclick","setter","re-render","virtual dom","diff"]},{"id":116,"lesson":3,"type":"essay","text":"Design a state management architecture for a large e-commerce application. Explain how you would organize state across components.","modelAnswer":"• Local UI state (modal, form inputs): `useState` inside the component.\n• Shared section state (filters, product list): Lifted up to common parent.\n• Global app state (cart, authenticated user, theme): Context API (small/medium apps) or Redux (large complex apps).","keywords":["local","global","cart","context","redux","lift"]},{"id":117,"lesson":3,"type":"essay","text":"Evaluate the trade-offs between using the Context API versus Redux for global state management in React applications.","modelAnswer":"• Context API: Built-in, lightweight, zero extra dependencies, great for low-frequency updates (theme/auth). Pitfall: all consumers re-render on value change.\n• Redux: Centralized, predictable updates, great DevTools & middleware, ideal for large apps with frequent/complex state updates. Pitfall: more setup/boilerplate.","keywords":["built-in","devtools","re-render","boilerplate","large"]},{"id":118,"lesson":3,"type":"essay","text":"Analyze how React's state updates trigger re-renders and how this affects application performance. What strategies can be used to optimize re-renders?","modelAnswer":"Every state update triggers a re-render of that component and its subtree. Excessive re-renders can slow down complex UIs. Optimization strategies: keep state as local as possible, batch updates, use `React.memo`, `useCallback`/`useMemo`, and avoid unnecessary global Context updates.","keywords":["re-render","subtree","memo","local","optimize"]},{"id":119,"lesson":3,"type":"essay","text":"Design a component hierarchy where state is effectively lifted up to a common ancestor. Explain how data flows down and events flow up.","modelAnswer":"Example: `App` (holds `cart` state) passes `cart` data **down** as props to `CartSummary` and `CartIcon`, and passes `addToCart` callback **down** to `ProductList`. When a user clicks \"Add\", the event flows **up** by calling `addToCart(product)`, updating `App` state.","keywords":["common ancestor","down","props","up","callback"]},{"id":96,"lesson":3,"type":"code","text":"What is the useState Hook, and how is it used in functional components?","modelAnswer":"`useState` is a built-in React Hook used to declare and update state in functional components. Syntax:\n`const [count, setCount] = useState(0);`\nIt returns the current state value and a setter function to update it.","keywords":["usestate","const [","setter","functional"]},{"id":97,"lesson":3,"type":"code","text":"How is state managed in class components using this.state and setState?","modelAnswer":"In class components, state is initialized as an object inside `constructor(props)` using `this.state = { count: 0 }`, and updated using `this.setState({ count: this.state.count + 1 })` (or a callback with `prevState`).","keywords":["this.state","this.setstate","constructor","class"]},{"id":105,"lesson":3,"type":"code","text":"Explain how to manage state in a functional component using useState. Provide a complete code example of a counter component.","modelAnswer":"import { useState } from \"react\";\nexport default function Counter() {\n  const [count, setCount] = useState(0);\n  return (\n    <div>\n      <p>Count: {count}</p>\n      <button onClick={() => setCount(count + 1)}>Increment</button>\n    </div>\n  );\n}","keywords":["usestate","setcount","onclick","counter"]},{"id":106,"lesson":3,"type":"code","text":"Explain how to manage state in a class component using this.state and this.setState(). Provide a complete code example.","modelAnswer":"import React, { Component } from \"react\";\nclass Counter extends Component {\n  constructor(props) {\n    super(props);\n    this.state = { count: 0 };\n  }\n  increment = () => {\n    this.setState(prev => ({ count: prev.count + 1 }));\n  };\n  render() {\n    return (\n      <div>\n        <p>Count: {this.state.count}</p>\n        <button onClick={this.increment}>Increment</button>\n      </div>\n    );\n  }\n}\nexport default Counter;","keywords":["extends component","this.state","this.setstate","render()"]},{"id":108,"lesson":3,"type":"code","text":"Describe the concept of \"lifting state up\" with a practical example involving sibling components that need to share data.","modelAnswer":"Suppose `<InputBox />` and `<DisplayBox />` are siblings that need the same text. Move `const [text, setText] = useState(\"\")` up to their parent `<Parent />`, pass `onChange={setText}` to `InputBox` and `text={text}` to `DisplayBox`.","keywords":["parent","sibling","usestate","props","share"]},{"id":112,"lesson":3,"type":"code","text":"Why must state be updated using the setter function (e.g., setCount) instead of being modified directly? Explain with an example.","modelAnswer":"If you mutate state directly (e.g., `count = count + 1`), React does NOT detect the change and will NOT re-render the UI. Calling the setter (`setCount(count + 1)`) notifies React to schedule a re-render and update the DOM.","keywords":["not re-render","detect","setcount","schedule"]},{"id":113,"lesson":3,"type":"code","text":"Describe how to pass callback functions as props to child components to update parent state.","modelAnswer":"The parent defines a handler function that updates its state and passes it down to the child as a prop (e.g., `<Child onUpdate={handleUpdate} />`). When an event happens in the child, it calls `props.onUpdate(value)`, updating the parent's state.","keywords":["callback","prop","parent","child","event"]},{"id":190,"lesson":3,"type":"code","text":"Write a Counter component with a button that increases a number by 1 using useState.","modelAnswer":"import { useState } from \"react\";\nexport default function Counter() {\n  const [count, setCount] = useState(0);\n  return (\n    <button onClick={() => setCount(count + 1)}>\n      Count: {count}\n    </button>\n  );\n}","keywords":["usestate","setcount","count + 1","button"]},{"id":39,"lesson":4,"type":"mcq","text":"Hooks can only be used in:","options":["A) Class components","B) Functional components","C) Both class and functional components","D) Regular JavaScript functions"],"correct":"B"},{"id":40,"lesson":4,"type":"mcq","text":"You can call Hooks inside:","options":["A) Loops","B) Nested functions","C) Conditional statements","D) Top level of a component"],"correct":"D"},{"id":41,"lesson":4,"type":"mcq","text":"Which Hook is best for simple state management?","options":["A) useReducer","B) useState","C) useEffect","D) useContext"],"correct":"B"},{"id":42,"lesson":4,"type":"mcq","text":"What does useReducer return?","options":["A) Current state and a setter function","B) Current state and a dispatch function","C) Only the current state","D) Only a dispatch function"],"correct":"B"},{"id":43,"lesson":4,"type":"mcq","text":"Which Hook is ideal for avoiding prop drilling?","options":["A) useState","B) useEffect","C) useContext","D) useReducer"],"correct":"C"},{"id":44,"lesson":4,"type":"mcq","text":"What does an empty dependency array [] mean when passed to useEffect?","options":["A) The effect runs on every render","B) The effect runs only once, after the initial render","C) The effect never runs","D) The effect runs only when the component unmounts"],"correct":"B"},{"id":183,"lesson":4,"type":"mcq","text":"What is the purpose of useEffect when fetching data from an API?","options":["A) To style the component","B) To perform side effects such as API calls after rendering","C) To create routes","D) To declare props"],"correct":"B"},{"id":52,"lesson":4,"type":"essay","text":"Where can Hooks be called in a React application? Give the two places.","modelAnswer":"Hooks can only be called in two places:\n1. Inside React functional components.\n2. Inside custom Hooks (functions starting with `use`).","keywords":["functional component","custom hook"]},{"id":115,"lesson":4,"type":"essay","text":"Analyze the differences between useState and useReducer. When should you choose one over the other? Provide specific use cases.","modelAnswer":"`useState` is ideal for simple, independent state values (numbers, strings, booleans). `useReducer` is better for complex state objects, multiple related state transitions, or when next state depends heavily on action types (like a shopping cart or multi-step form).","keywords":["simple","complex","action","dispatch","cart"]},{"id":120,"lesson":4,"type":"essay","text":"Define what Hooks are in React and list four built-in Hooks.","modelAnswer":"Hooks (introduced in React 16.8) are special functions that let functional components use state, lifecycle/side effects, and other React features without writing class components. Four built-in Hooks: `useState`, `useEffect`, `useReducer`, and `useContext`.","keywords":["16.8","functional","usestate","useeffect","usereducer","usecontext"]},{"id":121,"lesson":4,"type":"essay","text":"State the two rules of Hooks and explain why they exist.","modelAnswer":"1. Only call Hooks at the top level (never inside loops, conditions, or nested functions).\n2. Only call Hooks inside React functional components or custom Hooks.\nThey exist so React can track Hook call order consistently between renders.","keywords":["top level","loops","conditions","custom hook","order"]},{"id":122,"lesson":4,"type":"essay","text":"What does the useState Hook return? Explain each element.","modelAnswer":"`useState(initialValue)` returns an array with two elements:\n1. The current state value.\n2. A setter function used to update the state and trigger a re-render.","keywords":["array","current state","setter"]},{"id":123,"lesson":4,"type":"essay","text":"What is the purpose of the useEffect Hook?","modelAnswer":"`useEffect` lets you perform side effects in functional components after rendering, such as fetching API data, setting timers/subscriptions, updating the DOM manually, and cleaning up resources.","keywords":["side effects","api","fetch","timer","cleanup"]},{"id":124,"lesson":4,"type":"essay","text":"What is the purpose of the useReducer Hook?","modelAnswer":"`useReducer` manages complex state logic by taking a reducer function and an initial state, returning `[state, dispatch]`, and updating state based on dispatched action objects.","keywords":["complex","reducer","initial state","dispatch","action"]},{"id":125,"lesson":4,"type":"essay","text":"What is the purpose of the useContext Hook?","modelAnswer":"`useContext` reads and subscribes to data from a React Context so components can access shared global data (like theme or user) directly without prop drilling.","keywords":["context","share","global","prop drilling"]},{"id":126,"lesson":4,"type":"essay","text":"Explain the difference between useState and useReducer in one paragraph.","modelAnswer":"While `useState` manages simple state directly with a setter function (`setState(newValue)`), `useReducer` centralizes complex state transitions inside a reducer function (`reducer(state, action)`) triggered via `dispatch({ type })`, making intricate updates more structured and predictable.","keywords":["simple","complex","reducer","dispatch","action"]},{"id":127,"lesson":4,"type":"essay","text":"What are side effects in React? Give three examples.","modelAnswer":"Side effects are operations that affect something outside a component's rendering output. Examples: 1. Fetching data from an API. 2. Setting up timers/intervals or subscriptions. 3. Manually updating the DOM (e.g., `document.title`).","keywords":["api","fetch","timer","dom","subscription"]},{"id":128,"lesson":4,"type":"essay","text":"How does useContext help avoid prop drilling?","modelAnswer":"Instead of passing props down through every intermediate component layer, a parent wraps the tree in a Context Provider and any deeply nested child reads the value directly with `useContext(MyContext)`.","keywords":["provider","nested","directly","usecontext"]},{"id":129,"lesson":4,"type":"essay","text":"What is the cleanup function in useEffect, and when does it run?","modelAnswer":"The cleanup function is a function optionally returned from inside `useEffect`. It runs **before the next effect executes** and **when the component unmounts**, preventing memory leaks (e.g., clearing timers or event listeners).","keywords":["returned","unmount","before","memory leak","timer"]},{"id":134,"lesson":4,"type":"essay","text":"Compare useState and useReducer. When would you choose one over the other? Provide specific scenarios.","modelAnswer":"Choose `useState` for simple independent values (e.g., toggle boolean, search text). Choose `useReducer` when state has multiple sub-values or complex actions (e.g., shopping cart add/remove/clear, multi-field form validation).","keywords":["usestate","usereducer","simple","complex","cart"]},{"id":135,"lesson":4,"type":"essay","text":"Explain how useEffect can mimic the lifecycle methods of class components (componentDidMount, componentDidUpdate, componentWillUnmount).","modelAnswer":"• `componentDidMount`: `useEffect(() => { ... }, [])` (empty array runs once after mount).\n• `componentDidUpdate`: `useEffect(() => { ... }, [dep])` (runs when `dep` updates).\n• `componentWillUnmount`: Return a cleanup function `useEffect(() => { return () => { ... }; }, [])`.","keywords":["componentdidmount","componentdidupdate","componentwillunmount","[]","cleanup"]},{"id":136,"lesson":4,"type":"essay","text":"Describe the dependency array in useEffect. What happens when it is empty, when it has values, and when it is omitted?","modelAnswer":"• Empty array `[]`: Effect runs **only once** after the initial render (mount).\n• Array with values `[count]`: Effect runs on mount AND whenever any dependency value changes.\n• Omitted (no array): Effect runs **after every render**.","keywords":["once","initial","changes","every render","omitted"]},{"id":140,"lesson":4,"type":"essay","text":"Analyze the differences between useState and useReducer in terms of performance, readability, and testability. Provide guidelines for choosing between them.","modelAnswer":"• Performance: Both are fast; `dispatch` reference is stable (never changes between renders).\n• Readability: `useState` is cleaner for simple state; `useReducer` keeps complex logic organized in one place.\n• Testability: Reducer functions are pure JS functions—very easy to unit-test independently of React.","keywords":["performance","readability","testability","pure","dispatch"]},{"id":141,"lesson":4,"type":"essay","text":"Design a component that uses the useReducer Hook to manage a shopping cart (add item and remove item). Explain your design decisions.","modelAnswer":"Define a `cartReducer(state, action)` handling `ADD_ITEM` (append item to array) and `REMOVE_ITEM` (filter out item by `id`), then use `const [cart, dispatch] = useReducer(cartReducer, [])`. Keeping mutations immutable ensures predictable updates and easy testing.","keywords":["add_item","remove_item","filter","dispatch","immutable"]},{"id":142,"lesson":4,"type":"essay","text":"Evaluate the impact of using useContext on component reusability and application structure. What are the potential performance pitfalls?","modelAnswer":"Positive: Cleaner structure and eliminates prop drilling. Pitfalls: Components coupled to a specific Context are less reusable outside its Provider, and any change to the Context value re-renders ALL consuming components.","keywords":["reusab","re-render","pitfall","provider","prop drilling"]},{"id":143,"lesson":4,"type":"essay","text":"Explain how useEffect handles asynchronous operations such as data fetching and timers, and the role of the cleanup function.","modelAnswer":"You run async calls (like `fetch` or `setInterval`) inside `useEffect` (note: do not make the effect callback itself `async`; define an async function inside it). The cleanup function cancels timers (`clearInterval`) or aborts stale fetches (`AbortController`) to prevent memory leaks or race conditions.","keywords":["fetch","timer","clearinterval","cleanup","memory leak"]},{"id":144,"lesson":4,"type":"essay","text":"Design a React application that uses useReducer for complex state management, useContext for global state sharing, and useEffect for side effects. Explain how these Hooks work together.","modelAnswer":"Wrap the app in a Context Provider that exposes `[state, dispatch]` from `useReducer`. Use `useEffect` to fetch initial data or persist changes (e.g., to localStorage) and dispatch actions to update state, allowing any nested component to read/update global state cleanly via `useContext`.","keywords":["usereducer","usecontext","useeffect","provider","dispatch"]},{"id":130,"lesson":4,"type":"code","text":"Write a component with a button that toggles a message between shown and hidden using the useState Hook.","modelAnswer":"import { useState } from \"react\";\nexport default function ToggleMessage() {\n  const [show, setShow] = useState(false);\n  return (\n    <div>\n      <button onClick={() => setShow(!show)}>\n        {show ? \"Hide\" : \"Show\"} Message\n      </button>\n      {show && <p>Hello, this is a toggled message!</p>}\n    </div>\n  );\n}","keywords":["usestate","setshow","!show","button"]},{"id":131,"lesson":4,"type":"code","text":"Explain how to use the useEffect Hook to fetch data from an API when a component mounts. Provide a code example.","modelAnswer":"import { useEffect, useState } from \"react\";\nfunction Users() {\n  const [data, setData] = useState([]);\n  useEffect(() => {\n    fetch(\"https://api.example.com/users\")\n      .then(res => res.json())\n      .then(json => setData(json));\n  }, []);\n  return <div>{data.length} users loaded</div>;\n}","keywords":["useeffect","fetch(","[]","setdata"]},{"id":132,"lesson":4,"type":"code","text":"Explain how to use the useReducer Hook to manage complex state with multiple action types. Provide a complete code example.","modelAnswer":"import { useReducer } from \"react\";\nfunction reducer(state, action) {\n  switch (action.type) {\n    case \"INCREMENT\": return state + 1;\n    case \"DECREMENT\": return state - 1;\n    case \"RESET\": return 0;\n    default: return state;\n  }\n}\nexport default function Counter() {\n  const [state, dispatch] = useReducer(reducer, 0);\n  return (\n    <div>\n      <p>{state}</p>\n      <button onClick={() => dispatch({ type: \"INCREMENT\" })}>+</button>\n      <button onClick={() => dispatch({ type: \"DECREMENT\" })}>-</button>\n      <button onClick={() => dispatch({ type: \"RESET\" })}>Reset</button>\n    </div>\n  );\n}","keywords":["usereducer","switch","action.type","dispatch({"]},{"id":133,"lesson":4,"type":"code","text":"Explain how to use the useContext Hook to share theme data (e.g., dark/light mode) across components. Provide a code example.","modelAnswer":"import { createContext, useContext, useState } from \"react\";\nconst ThemeContext = createContext();\nfunction App() {\n  const [theme, setTheme] = useState(\"light\");\n  return (\n    <ThemeContext.Provider value={{ theme, setTheme }}>\n      <Child />\n    </ThemeContext.Provider>\n  );\n}\nfunction Child() {\n  const { theme } = useContext(ThemeContext);\n  return <p>Current theme: {theme}</p>;\n}","keywords":["createcontext","provider","usecontext","theme"]},{"id":137,"lesson":4,"type":"code","text":"Explain why Hooks must not be called inside loops, conditions or nested functions. Give a correct and an incorrect example.","modelAnswer":"React relies on the exact order of Hook calls on every render. Calling them in loops/conditions breaks that order.\nIncorrect:\nif (loggedIn) { const [x, setX] = useState(0); }\nCorrect:\nconst [x, setX] = useState(0);\nif (loggedIn) { /* use x */ }","keywords":["order","if","top level","incorrect","correct"]},{"id":138,"lesson":4,"type":"code","text":"How does the useContext Hook work with the Context API? Explain the Provider and Consumer pattern.","modelAnswer":"1. `createContext()` creates a context object.\n2. `Context.Provider` wraps a component tree and supplies a `value`.\n3. Descendant components consume that value cleanly using `useContext(Context)` (replacing the older `<Context.Consumer>` render-prop pattern).","keywords":["createcontext","provider","value","consumer","usecontext"]},{"id":139,"lesson":4,"type":"code","text":"Explain how useEffect can run code only when a specific state value changes. Provide a code example.","modelAnswer":"Pass that specific state variable inside the dependency array:\nuseEffect(() => {\n  console.log(\"Count changed to:\", count);\n}, [count]);","keywords":["useeffect","[count]","dependency"]},{"id":191,"lesson":4,"type":"code","text":"Write the code that uses useEffect and fetch() to load data from an API once when the component mounts.","modelAnswer":"useEffect(() => {\n  fetch(\"https://api.example.com/data\")\n    .then(res => res.json())\n    .then(data => setData(data));\n}, []);","keywords":["useeffect","fetch(",".then","[]"]},{"id":145,"lesson":5,"type":"mcq","text":"React Router enables:","options":["A) Server-side routing","B) State management","C) Database queries","D) Client-side navigation"],"correct":"D"},{"id":146,"lesson":5,"type":"mcq","text":"To define routes, use:","options":["A) <Routes> and <Route>","B) <Link> and <NavLink>","C) <div> and <span>","D) <BrowserRouter> only"],"correct":"A"},{"id":147,"lesson":5,"type":"mcq","text":"<Outlet> is used for:","options":["A) Nested routes","B) State management","C) API calls","D) Styling"],"correct":"A"},{"id":148,"lesson":5,"type":"mcq","text":"useNavigate() returns a:","options":["A) State variable","B) Route component","C) Function for programmatic navigation","D) CSS class"],"correct":"C"},{"id":149,"lesson":5,"type":"mcq","text":"A 404 page uses the route path:","options":["A) \"/404\"","B) \"*\"","C) \"/error\"","D) \"not-found\""],"correct":"B"},{"id":150,"lesson":5,"type":"mcq","text":"Which component syncs the React app with the browser's URL?","options":["A) <Route>","B) <BrowserRouter>","C) <Link>","D) <Provider>"],"correct":"B"},{"id":151,"lesson":5,"type":"mcq","text":"How do you define a dynamic route for user profiles (e.g., /users/123)?","options":["A) <Route path=\"/users/user\" element={<User />} />","B) <Route path=\"/users?id=id\" element={<User />} />","C) <Route path=\"/users/{id}\" element={<User />} />","D) <Route path=\"/users/:id\" element={<User />} />"],"correct":"D"},{"id":152,"lesson":5,"type":"mcq","text":"Which hook extracts URL parameters like :id?","options":["A) useNavigate()","B) useState()","C) useParams()","D) useEffect()"],"correct":"C"},{"id":153,"lesson":5,"type":"mcq","text":"What does <NavLink> provide that <Link> does not?","options":["A) Faster navigation","B) Automatic active link styling","C) Server-side rendering","D) Redux integration"],"correct":"B"},{"id":154,"lesson":5,"type":"mcq","text":"Which package must be installed to use routing features in a React application?","options":["A) react-dom","B) react-router-dom","C) react-navigation","D) react-routes"],"correct":"B"},{"id":182,"lesson":5,"type":"mcq","text":"What is the main difference between <Link> and a normal <a> tag in a React single-page application?","options":["A) <Link> reloads the whole page","B) <Link> changes the URL without a full page reload","C) <Link> can only be used in class components","D) <Link> works only with Tailwind CSS"],"correct":"B"},{"id":155,"lesson":5,"type":"essay","text":"Define client-side routing and explain how it differs from server-side routing.","modelAnswer":"Client-side routing handles URL changes and view updates in the browser using JavaScript (e.g., React Router) without requesting a new HTML page from the server. Server-side routing sends a full HTTP request to the server on every link click and reloads the entire page.","keywords":["javascript","browser","reload","server","request"]},{"id":156,"lesson":5,"type":"essay","text":"What is React Router, and why is it used in React applications?","modelAnswer":"React Router is the standard routing library for React (`react-router-dom`). It enables client-side navigation between views/pages in Single-Page Applications (SPAs) without full page reloads.","keywords":["library","client-side","spa","reload","react-router-dom"]},{"id":157,"lesson":5,"type":"essay","text":"What is a Single-Page Application (SPA)?","modelAnswer":"A Single-Page Application (SPA) is a web app that loads a single HTML page once and dynamically updates its content using JavaScript as the user interacts with it, without full page reloads.","keywords":["once","dynamic","reload","html"]},{"id":158,"lesson":5,"type":"essay","text":"List the main components of React Router (BrowserRouter, Routes, Route, Link, NavLink).","modelAnswer":"Main components of React Router:\n• `<BrowserRouter>`: Syncs the app with the browser URL.\n• `<Routes>`: Container holding all `<Route>` definitions.\n• `<Route>`: Maps a URL `path` to a component `element`.\n• `<Link>`: Navigation link without full page reload.\n• `<NavLink>`: Like `<Link>`, plus automatic active styling.","keywords":["browserrouter","routes","route","link","navlink"]},{"id":159,"lesson":5,"type":"essay","text":"What is the purpose of the useParams Hook?","modelAnswer":"`useParams()` is a React Router Hook that extracts dynamic parameters from the current URL (e.g., for `/users/:id`, visiting `/users/123` returns `{ id: \"123\" }`).","keywords":["extract","url","parameter",":id"]},{"id":160,"lesson":5,"type":"essay","text":"What is the purpose of the useNavigate Hook?","modelAnswer":"`useNavigate()` returns a function used for programmatic navigation (e.g., redirecting a user with `navigate(\"/dashboard\")` after a login or form submission).","keywords":["programmatic","function","redirect","form"]},{"id":162,"lesson":5,"type":"essay","text":"What are nested routes in React Router?","modelAnswer":"Nested routes allow rendering child components inside a parent route's shared layout (e.g., `/dashboard/profile` rendering `Profile` inside `Dashboard`), displayed through the `<Outlet />` component.","keywords":["child","parent","layout","outlet"]},{"id":163,"lesson":5,"type":"essay","text":"What is the purpose of the <Outlet /> component?","modelAnswer":"`<Outlet />` is a placeholder component placed inside a parent route component that tells React Router exactly where to render the matched child route.","keywords":["child","parent","placeholder","where"]},{"id":170,"lesson":5,"type":"essay","text":"Compare client-side rendering (CSR) and server-side rendering (SSR) in terms of performance, SEO, and user experience.","modelAnswer":"• Performance: SSR delivers ready HTML faster on initial load; CSR is slower initially but faster on subsequent in-app navigations.\n• SEO: SSR is better because search engines see full HTML immediately; CSR relies on JS execution.\n• UX: CSR gives smooth, app-like transitions with no page reloads; SSR reduces initial blank-screen flash.","keywords":["performance","seo","initial load","ux","ssr","csr"]},{"id":171,"lesson":5,"type":"essay","text":"Explain how React Router enables client-side navigation without full page reloads. What are the benefits?","modelAnswer":"React Router uses the HTML5 History API to update the browser URL and swap the displayed React components via JavaScript instead of reloading the page. Benefits: faster transitions, preserved app state, and smoother SPA user experience.","keywords":["history api","url","no reload","faster","state"]},{"id":173,"lesson":5,"type":"essay","text":"Explain the difference between <BrowserRouter>, <Routes> and <Route>.","modelAnswer":"• `<BrowserRouter>`: Wraps the app and syncs React with the browser URL.\n• `<Routes>`: Container that picks the single best matching `<Route>`.\n• `<Route>`: Declares the mapping between a specific URL `path` and a React `element`.","keywords":["browserrouter","routes","route","path","element"]},{"id":175,"lesson":5,"type":"essay","text":"Analyze the impact of React Router on the structure and behavior of a single-page application. How does it change the way users navigate?","modelAnswer":"React Router organizes an SPA into modular URL-mapped views/pages with shared layouts (via nested routes). Users get bookmarkable URLs, browser back/forward support, and instant transitions without full page reloads.","keywords":["modular","url","bookmark","back","reload"]},{"id":177,"lesson":5,"type":"essay","text":"Evaluate the effectiveness of React Router in managing single-page applications. Mention two advantages and two limitations.","modelAnswer":"Advantages: 1. Smooth, fast client-side navigation without page reloads. 2. Powerful features like dynamic & nested routes.\nLimitations: 1. Standard CSR SPAs have weaker SEO out of the box. 2. Larger initial JS bundle compared to static/SSR pages.","keywords":["advantage","limitation","seo","bundle","reload"]},{"id":178,"lesson":5,"type":"essay","text":"Explain why a developer might choose Next.js (with server-side rendering) instead of a client-side React app that uses React Router.","modelAnswer":"Next.js provides built-in SSR (Server-Side Rendering) and SSG (Static Site Generation), automatic file-based routing, API routes, image optimization, and stronger SEO—making it ideal for production, content-heavy, or SEO-critical websites.","keywords":["ssr","ssg","file-based","seo","optimization"]},{"id":200,"lesson":5,"type":"essay","text":"Summarize the workflow of building a small multi-page React application, from creating the project to displaying the routed pages.","modelAnswer":"1. Create project: `npm create vite@latest` → `cd` → `npm install`.\n2. Install React Router: `npm install react-router-dom`.\n3. Wrap `<App />` with `<BrowserRouter>` in `main.jsx`.\n4. Create page components (e.g., `Home`, `About`, `NotFound`).\n5. Define `<Routes>` / `<Route>` and a shared `<Navbar>` using `<Link>`/`<NavLink>`.\n6. Run `npm run dev` to view and navigate between routed pages.","keywords":["vite","react-router-dom","browserrouter","routes","navlink","npm run dev"]},{"id":161,"lesson":5,"type":"code","text":"How do you handle 404 errors in React Router?","modelAnswer":"Add a catch-all `<Route path=\"*\" element={<NotFound />} />` at the end of your `<Routes>` block to display a 404 page for any unknown URL.","keywords":["path=\"*\"","notfound","<route"]},{"id":164,"lesson":5,"type":"code","text":"How do you install React Router in a React project?","modelAnswer":"npm install react-router-dom","keywords":["npm install react-router-dom"]},{"id":165,"lesson":5,"type":"code","text":"Explain how to set up React Router in a React application. Include the installation command and the main.jsx configuration.","modelAnswer":"1. Install: `npm install react-router-dom`\n2. In `main.jsx`:\nimport { BrowserRouter } from \"react-router-dom\";\nReactDOM.createRoot(document.getElementById(\"root\")).render(\n  <BrowserRouter>\n    <App />\n  </BrowserRouter>\n);","keywords":["npm install react-router-dom","browserrouter","<app />","main.jsx"]},{"id":166,"lesson":5,"type":"code","text":"Explain how to create a navigation bar using <Link> and <NavLink>. What is the difference between them?","modelAnswer":"Both navigate without reloading the page. `<NavLink>` automatically adds an `active` class/styling when its route matches the current URL; `<Link>` does not.\n<nav>\n  <Link to=\"/\">Home</Link>\n  <NavLink to=\"/about\">About</NavLink>\n</nav>","keywords":["active","link","navlink","reload","to="]},{"id":167,"lesson":5,"type":"code","text":"Describe how to create dynamic routes using URL parameters. Provide an example of a route like /users/:id and how to access the parameter.","modelAnswer":"Define the route with `:paramName` and read it with `useParams()`:\n<Route path=\"/users/:id\" element={<User />} />\n\nfunction User() {\n  const { id } = useParams();\n  return <h2>User ID: {id}</h2>;\n}","keywords":["/users/:id","useparams","const { id }"]},{"id":168,"lesson":5,"type":"code","text":"Explain how to use the useNavigate Hook for programmatic navigation. Provide an example where navigation occurs after a form submission.","modelAnswer":"import { useNavigate } from \"react-router-dom\";\nfunction Login() {\n  const navigate = useNavigate();\n  const handleSubmit = (e) => {\n    e.preventDefault();\n    navigate(\"/dashboard\");\n  };\n  return <form onSubmit={handleSubmit}><button type=\"submit\">Login</button></form>;\n}","keywords":["usenavigate","navigate(","onsubmit","preventdefault"]},{"id":169,"lesson":5,"type":"code","text":"Describe how to implement nested routes in React Router. Explain the role of the parent route, child route, and <Outlet />.","modelAnswer":"The parent route defines the shared layout and places `<Outlet />` where child content should appear. Child routes are nested inside the parent `<Route>`.\n<Route path=\"/dashboard\" element={<Dashboard />}>\n  <Route path=\"profile\" element={<Profile />} />\n  <Route path=\"settings\" element={<Settings />} />\n</Route>","keywords":["parent","child","<outlet","<route path=\"/dashboard\""]},{"id":172,"lesson":5,"type":"code","text":"Describe how to read a dynamic route parameter in React Router using :id and the useParams Hook. Provide an example.","modelAnswer":"In `App.jsx`: `<Route path=\"/users/:id\" element={<User />} />`\nIn `User.jsx`:\nimport { useParams } from \"react-router-dom\";\nexport default function User() {\n  const { id } = useParams();\n  return <h2>User ID: {id}</h2>;\n}","keywords":["useparams",":id","const { id }"]},{"id":174,"lesson":5,"type":"code","text":"Explain with a code example how to add a 404 (Not Found) page using the path \"*\".","modelAnswer":"function NotFound() {\n  return <h1>404 - Page Not Found</h1>;\n}\n// Inside <Routes>:\n<Route path=\"*\" element={<NotFound />} />","keywords":["path=\"*\"","notfound","404"]},{"id":176,"lesson":5,"type":"code","text":"Design a multi-route SPA with nested routes for a dashboard application. Explain the route structure, navigation, and how child routes render inside the parent.","modelAnswer":"Use a parent `Dashboard` layout with `<nav>` (`<NavLink>` to `profile`, `settings`) and `<Outlet />`. In `App.jsx`:\n<Routes>\n  <Route path=\"/dashboard\" element={<Dashboard />}>\n    <Route path=\"profile\" element={<Profile />} />\n    <Route path=\"settings\" element={<Settings />} />\n  </Route>\n</Routes>","keywords":["dashboard","outlet","navlink","profile","settings"]},{"id":192,"lesson":5,"type":"code","text":"Write the code that defines two routes in React Router: \"/\" for a Home component and \"/about\" for an About component.","modelAnswer":"<Routes>\n  <Route path=\"/\" element={<Home />} />\n  <Route path=\"/about\" element={<About />} />\n</Routes>","keywords":["<routes>","path=\"/\"","path=\"/about\"","<home","<about"]},{"id":193,"lesson":5,"type":"code","text":"Write a navigation bar that links to Home and About using <Link> and <NavLink>.","modelAnswer":"import { Link, NavLink } from \"react-router-dom\";\nfunction Navbar() {\n  return (\n    <nav>\n      <Link to=\"/\">Home</Link> | \n      <NavLink to=\"/about\">About</NavLink>\n    </nav>\n  );\n}","keywords":["<link","<navlink","to=\"/\"","to=\"/about\""]},{"id":194,"lesson":5,"type":"code","text":"Write a dynamic route /users/:id and the User component that displays the id from the URL.","modelAnswer":"// Route:\n<Route path=\"/users/:id\" element={<User />} />\n\n// Component:\nimport { useParams } from \"react-router-dom\";\nexport default function User() {\n  const { id } = useParams();\n  return <h2>User ID: {id}</h2>;\n}","keywords":["/users/:id","useparams","const { id }"]},{"id":195,"lesson":5,"type":"code","text":"Write a button that takes the user to the \"/dashboard\" route when clicked using useNavigate.","modelAnswer":"import { useNavigate } from \"react-router-dom\";\nexport default function GoBtn() {\n  const navigate = useNavigate();\n  return <button onClick={() => navigate(\"/dashboard\")}>Go to Dashboard</button>;\n}","keywords":["usenavigate","navigate(\"/dashboard\")","onclick"]},{"id":196,"lesson":5,"type":"code","text":"Write the route that displays a NotFound component for any unknown URL.","modelAnswer":"<Route path=\"*\" element={<NotFound />} />","keywords":["path=\"*\"","notfound"]},{"id":199,"lesson":5,"type":"code","text":"Explain how to build a single-page application with Home, About and Contact pages that share one navigation bar, using nested routes and <Outlet />.","modelAnswer":"// Layout.jsx\nimport { NavLink, Outlet } from \"react-router-dom\";\nexport default function Layout() {\n  return (\n    <>\n      <nav>\n        <NavLink to=\"/\">Home</NavLink> | <NavLink to=\"/about\">About</NavLink> | <NavLink to=\"/contact\">Contact</NavLink>\n      </nav>\n      <Outlet />\n    </>\n  );\n}\n// App.jsx\n<Routes>\n  <Route path=\"/\" element={<Layout />}>\n    <Route index element={<Home />} />\n    <Route path=\"about\" element={<About />} />\n    <Route path=\"contact\" element={<Contact />} />\n  </Route>\n</Routes>","keywords":["outlet","navlink","home","about","contact"]}];
+const STORAGE_KEY = 'react_unit17_quiz_v1';
+
+// State
+let state = {
+  mcq: {},        // { [qId]: 'A'|'B'|'C'|'D' }
+  text: {},       // { [qId]: string }
+  selfGrade: {},  // { [qId]: 'ok'|'bad' }
+  checked: {},    // { [lessonNum]: boolean }
+  showAns: {},    // { [lessonNum]: boolean }
+  dark: false,
+};
+
+let activeLesson = 'all';
+let activeType = 'all';
+
+function loadState() {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if (raw) state = { ...state, ...JSON.parse(raw) };
+  } catch (e) {}
+  if (state.dark) document.body.classList.add('dark');
+  updateThemeBtn();
+}
+
+function saveState() {
+  try {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+  } catch (e) {}
+}
+
+function updateThemeBtn() {
+  document.getElementById('themeBtn').textContent = state.dark ? '☀️ الوضع النهاري' : '🌙 الوضع الليلي';
+}
+
+function toggleTheme() {
+  state.dark = !state.dark;
+  document.body.classList.toggle('dark', state.dark);
+  updateThemeBtn();
+  saveState();
+}
+
+function escapeHtml(str) {
+  return String(str)
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;');
+}
+
+function renderTabs() {
+  const root = document.getElementById('lessonTabs');
+  let html = '<button class="tab ' + (activeLesson === 'all' ? 'active' : '') + '" onclick="setLessonFilter(\'all\')">كل الدروس (200)</button>';
+  LESSONS.forEach(l => {
+    const count = QUESTIONS.filter(q => q.lesson === l.num).length;
+    html += '<button class="tab ' + (activeLesson === l.num ? 'active' : '') + '" onclick="setLessonFilter(' + l.num + ')">الدرس ' + l.num + ' (' + count + ')</button>';
+  });
+  root.innerHTML = html;
+}
+
+function setLessonFilter(val) {
+  activeLesson = val;
+  renderTabs();
+  applyFilters();
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+function setTypeFilter(type) {
+  activeType = type;
+  document.querySelectorAll('.chip').forEach(c => {
+    c.classList.toggle('active', c.dataset.type === type);
+  });
+  applyFilters();
+}
+
+function applyFilters() {
+  document.querySelectorAll('.lesson-card').forEach(sec => {
+    const ln = Number(sec.dataset.lesson);
+    sec.classList.toggle('hidden', activeLesson !== 'all' && activeLesson !== ln);
+  });
+  document.querySelectorAll('.type-group').forEach(g => {
+    g.classList.toggle('hidden', activeType !== 'all' && activeType !== g.dataset.type);
+  });
+}
+
+function keywordMatchRatio(userText, keywords) {
+  if (!userText || !userText.trim()) return { matched: 0, total: keywords.length, ratio: 0 };
+  const low = userText.toLowerCase();
+  let matched = 0;
+  for (const kw of keywords) {
+    if (low.includes(kw.toLowerCase())) matched++;
+  }
+  return { matched, total: keywords.length, ratio: keywords.length ? matched / keywords.length : 0 };
+}
+
+function buildQuiz() {
+  const root = document.getElementById('lessonsRoot');
+  let out = '';
+
+  LESSONS.forEach(lesson => {
+    const lQs = QUESTIONS.filter(q => q.lesson === lesson.num);
+    const mcqs = lQs.filter(q => q.type === 'mcq').sort((a,b) => a.id - b.id);
+    const essays = lQs.filter(q => q.type === 'essay').sort((a,b) => a.id - b.id);
+    const codes = lQs.filter(q => q.type === 'code').sort((a,b) => a.id - b.id);
+
+    const renderGroup = (items, type, titleAr, titleEn, badgeLabel) => {
+      if (!items.length) return '';
+      const cards = items.map(q => {
+        if (type === 'mcq') {
+          const opts = q.options.map(opt => {
+            const letter = opt.charAt(0);
+            return '<button type="button" class="opt-btn" data-q="' + q.id + '" data-opt="' + letter + '" onclick="selectMcq(' + q.id + ', \'' + letter + '\', ' + lesson.num + ')">' + escapeHtml(opt) + '</button>';
+          }).join('');
+          return (
+            '<div class="q-card mcq" id="card-' + q.id + '" data-q="' + q.id + '" data-lesson="' + lesson.num + '" data-type="mcq">' +
+              '<div class="q-head">' +
+                '<span class="q-badge">Q' + q.id + '</span>' +
+                '<div class="q-text">' + escapeHtml(q.text) + '</div>' +
+                '<span class="type-pill pill-mcq">' + badgeLabel + '</span>' +
+              '</div>' +
+              '<div class="opt-grid">' + opts + '</div>' +
+              '<div class="feedback-row" id="fb-' + q.id + '"></div>' +
+            '</div>'
+          );
+        } else {
+          const isCode = type === 'code';
+          return (
+            '<div class="q-card ' + type + '" id="card-' + q.id + '" data-q="' + q.id + '" data-lesson="' + lesson.num + '" data-type="' + type + '">' +
+              '<div class="q-head">' +
+                '<span class="q-badge">Q' + q.id + '</span>' +
+                '<div class="q-text">' + escapeHtml(q.text) + '</div>' +
+                '<span class="type-pill pill-' + type + '">' + badgeLabel + '</span>' +
+              '</div>' +
+              '<textarea class="ans-input ' + (isCode ? 'code-input' : '') + '" id="input-' + q.id + '" placeholder="' + (isCode ? 'Write your code or commands here...' : 'Type your answer here...') + '" oninput="onTextInput(' + q.id + ', this.value)"></textarea>' +
+              '<div class="feedback-row" id="fb-' + q.id + '"></div>' +
+              '<div class="model-box" id="model-' + q.id + '">' +
+                '<div class="model-label"><span>Model Answer</span><span id="kw-' + q.id + '"></span></div>' +
+                '<pre class="model-text ' + (isCode ? 'code-ans' : '') + '">' + escapeHtml(q.modelAnswer) + '</pre>' +
+                '<div class="self-grade-btns">' +
+                  '<span>قيّم إجابتك:</span>' +
+                  '<button type="button" class="sg-btn sg-ok" id="sg-ok-' + q.id + '" onclick="setSelfGrade(' + q.id + ', \'ok\', ' + lesson.num + ')">✓ صح</button>' +
+                  '<button type="button" class="sg-btn sg-bad" id="sg-bad-' + q.id + '" onclick="setSelfGrade(' + q.id + ', \'bad\', ' + lesson.num + ')">✗ غلط</button>' +
+                '</div>' +
+              '</div>' +
+            '</div>'
+          );
+        }
+      }).join('');
+
+      return (
+        '<div class="type-group" data-type="' + type + '">' +
+          '<div class="sub-header"><span>' + titleAr + ' (' + items.length + ')</span><span dir="ltr" style="font-size:12px;color:var(--muted)">' + titleEn + '</span></div>' +
+          cards +
+        '</div>'
+      );
+    };
+
+    out += (
+      '<section class="lesson-card" id="lesson-' + lesson.num + '" data-lesson="' + lesson.num + '">' +
+        '<div class="lesson-banner" style="background:' + lesson.color + '">' +
+          '<div class="lesson-banner-top">' +
+            '<span class="lesson-pill">Lesson ' + lesson.num + ' / 5</span>' +
+            '<span>' + lQs.length + ' سؤال · ' + mcqs.length + ' MCQ · ' + essays.length + ' مقالي · ' + codes.length + ' أكواد</span>' +
+          '</div>' +
+          '<h2>' + escapeHtml(lesson.arTitle) + '</h2>' +
+          '<div class="en">' + escapeHtml(lesson.enTitle) + ' — ' + escapeHtml(lesson.topics) + '</div>' +
+        '</div>' +
+        renderGroup(mcqs, 'mcq', 'أولاً: أسئلة الاختيار من متعدد', 'Multiple Choice', 'MCQ') +
+        renderGroup(essays, 'essay', 'ثانياً: الأسئلة المقالية النظرية', 'Essay Questions', 'Essay') +
+        renderGroup(codes, 'code', 'ثالثاً: أسئلة الأكواد والأوامر', 'Code & Commands', 'Code') +
+        '<div class="lesson-actions" id="actions-' + lesson.num + '">' +
+          '<div class="lesson-action-btns">' +
+            '<button type="button" class="btn btn-primary" onclick="checkLesson(' + lesson.num + ')">✅ صحّح إجاباتي</button>' +
+            '<button type="button" class="btn btn-soft" id="toggle-ans-' + lesson.num + '" onclick="toggleLessonAnswers(' + lesson.num + ')">👁 إظهار الإجابات النموذجية</button>' +
+            '<button type="button" class="btn btn-danger" onclick="resetLesson(' + lesson.num + ')">↺ إعادة الدرس</button>' +
+          '</div>' +
+          '<div class="lesson-result" id="res-' + lesson.num + '">لم يتم التصحيح بعد<small>اضغط "صحّح إجاباتي" لمراجعة حلك</small></div>' +
+        '</div>' +
+      '</section>'
+    );
+  });
+
+  root.innerHTML = out;
+  restoreAllUI();
+  renderTabs();
+  applyFilters();
+  updateGlobalStats();
+}
+
+function selectMcq(qId, letter, lessonNum) {
+  state.mcq[qId] = letter;
+  saveState();
+  renderQuestionUI(qId);
+  if (state.checked[lessonNum]) updateLessonSummary(lessonNum);
+  updateGlobalStats();
+}
+
+function onTextInput(qId, val) {
+  state.text[qId] = val;
+  saveState();
+  updateGlobalStats();
+}
+
+function setSelfGrade(qId, grade, lessonNum) {
+  state.selfGrade[qId] = grade;
+  saveState();
+  renderQuestionUI(qId);
+  updateLessonSummary(lessonNum);
+  updateGlobalStats();
+}
+
+function checkLesson(lessonNum) {
+  state.checked[lessonNum] = true;
+  state.showAns[lessonNum] = true;
+  saveState();
+  QUESTIONS.filter(q => q.lesson === lessonNum).forEach(q => renderQuestionUI(q.id));
+  updateLessonSummary(lessonNum);
+  updateGlobalStats();
+  const btn = document.getElementById('toggle-ans-' + lessonNum);
+  if (btn) btn.textContent = '🙈 إخفاء الإجابات النموذجية';
+}
+
+function toggleLessonAnswers(lessonNum) {
+  state.showAns[lessonNum] = !state.showAns[lessonNum];
+  saveState();
+  QUESTIONS.filter(q => q.lesson === lessonNum).forEach(q => renderQuestionUI(q.id));
+  const btn = document.getElementById('toggle-ans-' + lessonNum);
+  if (btn) btn.textContent = state.showAns[lessonNum] ? '🙈 إخفاء الإجابات النموذجية' : '👁 إظهار الإجابات النموذجية';
+}
+
+function resetLesson(lessonNum) {
+  if (!confirm('هل تريد مسح جميع إجاباتك ونتائج التصحيح في الدرس ' + lessonNum + '؟')) return;
+  QUESTIONS.filter(q => q.lesson === lessonNum).forEach(q => {
+    delete state.mcq[q.id];
+    delete state.text[q.id];
+    delete state.selfGrade[q.id];
+  });
+  delete state.checked[lessonNum];
+  delete state.showAns[lessonNum];
+  saveState();
+  QUESTIONS.filter(q => q.lesson === lessonNum).forEach(q => {
+    const inp = document.getElementById('input-' + q.id);
+    if (inp) inp.value = '';
+    renderQuestionUI(q.id);
+  });
+  const btn = document.getElementById('toggle-ans-' + lessonNum);
+  if (btn) btn.textContent = '👁 إظهار الإجابات النموذجية';
+  updateLessonSummary(lessonNum);
+  updateGlobalStats();
+}
+
+function resetAll() {
+  if (!confirm('هل أنت متأكد من مسح كل الإجابات في الـ 200 سؤال؟')) return;
+  state = { mcq: {}, text: {}, selfGrade: {}, checked: {}, showAns: {}, dark: state.dark };
+  saveState();
+  buildQuiz();
+}
+
+function renderQuestionUI(qId) {
+  const q = QUESTIONS.find(x => x.id === qId);
+  const card = document.getElementById('card-' + qId);
+  const fb = document.getElementById('fb-' + qId);
+  if (!q || !card) return;
+
+  const isChecked = !!state.checked[q.lesson];
+  const isShown = !!state.showAns[q.lesson];
+
+  card.classList.remove('status-correct', 'status-wrong', 'status-partial');
+
+  if (q.type === 'mcq') {
+    const picked = state.mcq[q.id];
+    card.querySelectorAll('.opt-btn').forEach(btn => {
+      const optL = btn.dataset.opt;
+      btn.classList.remove('selected', 'is-correct-ans', 'is-wrong-choice');
+      if (picked === optL) btn.classList.add('selected');
+      if (isChecked || isShown) {
+        if (optL === q.correct) btn.classList.add('is-correct-ans');
+        if (isChecked && picked === optL && picked !== q.correct) btn.classList.add('is-wrong-choice');
+      }
+    });
+
+    if (isChecked) {
+      if (!picked) {
+        card.classList.add('status-partial');
+        fb.innerHTML = '<span class="fb-warn">⚠ لم تقم بالإجابة — الإجابة الصحيحة: ' + q.correct + '</span>';
+      } else if (picked === q.correct) {
+        card.classList.add('status-correct');
+        fb.innerHTML = '<span class="fb-ok">✓ إجابة صحيحة! أحسنت</span>';
+      } else {
+        card.classList.add('status-wrong');
+        fb.innerHTML = '<span class="fb-bad">✗ إجابة خاطئة (اخترت ' + picked + ') — الصحيح: ' + q.correct + '</span>';
+      }
+    } else if (isShown) {
+      fb.innerHTML = '<span class="fb-ok">الإجابة النموذجية: ' + q.correct + '</span>';
+    } else {
+      fb.innerHTML = '';
+    }
+  } else {
+    const modelBox = document.getElementById('model-' + q.id);
+    const kwEl = document.getElementById('kw-' + q.id);
+    const okBtn = document.getElementById('sg-ok-' + q.id);
+    const badBtn = document.getElementById('sg-bad-' + q.id);
+    const userText = state.text[q.id] || '';
+    const sg = state.selfGrade[q.id];
+
+    modelBox.classList.toggle('visible', isShown || isChecked);
+    okBtn.classList.toggle('active', sg === 'ok');
+    badBtn.classList.toggle('active', sg === 'bad');
+
+    if (isChecked) {
+      const m = keywordMatchRatio(userText, q.keywords || []);
+      kwEl.textContent = m.total ? ('Keywords: ' + m.matched + '/' + m.total) : '';
+      if (sg === 'ok') {
+        card.classList.add('status-correct');
+        fb.innerHTML = '<span class="fb-ok">✓ تم تقييم إجابتك: صح</span>';
+      } else if (sg === 'bad') {
+        card.classList.add('status-wrong');
+        fb.innerHTML = '<span class="fb-bad">✗ تم تقييم إجابتك: غلط — راجع الإجابة النموذجية</span>';
+      } else if (!userText.trim()) {
+        card.classList.add('status-partial');
+        fb.innerHTML = '<span class="fb-warn">⚠ لم تكتب إجابة — قارن بالإجابة النموذجية بالأسفل</span>';
+      } else if (m.ratio >= 0.5) {
+        card.classList.add('status-correct');
+        fb.innerHTML = '<span class="fb-ok">✓ تطابق جيد للكلمات المفتاحية (' + m.matched + '/' + m.total + ') — يمكنك تأكيد التقييم بالأسفل</span>';
+      } else {
+        card.classList.add('status-partial');
+        fb.innerHTML = '<span class="fb-warn">💡 طابقت ' + m.matched + '/' + m.total + ' من الكلمات المفتاحية — قارن بالإجابة النموذجية وقيّم نفسك</span>';
+      }
+    } else {
+      kwEl.textContent = '';
+      if (sg === 'ok') {
+        card.classList.add('status-correct');
+        fb.innerHTML = '<span class="fb-ok">✓ تم تقييم إجابتك: صح</span>';
+      } else if (sg === 'bad') {
+        card.classList.add('status-wrong');
+        fb.innerHTML = '<span class="fb-bad">✗ تم تقييم إجابتك: غلط</span>';
+      } else {
+        fb.innerHTML = '';
+      }
+    }
+  }
+}
+
+function updateLessonSummary(lessonNum) {
+  const res = document.getElementById('res-' + lessonNum);
+  if (!res) return;
+  const lQs = QUESTIONS.filter(q => q.lesson === lessonNum);
+  const mcqs = lQs.filter(q => q.type === 'mcq');
+  const openQs = lQs.filter(q => q.type !== 'mcq');
+
+  if (!state.checked[lessonNum]) {
+    res.innerHTML = 'لم يتم التصحيح بعد<small>اضغط "صحّح إجاباتي" لمراجعة حلك</small>';
+    return;
+  }
+
+  const mcqRight = mcqs.filter(q => state.mcq[q.id] === q.correct).length;
+  const sgRight = openQs.filter(q => state.selfGrade[q.id] === 'ok').length;
+  const sgGraded = openQs.filter(q => state.selfGrade[q.id]).length;
+  res.innerHTML = 'MCQ: ' + mcqRight + ' / ' + mcqs.length +
+    '<small>المقالي والأكواد (تقييمك): ' + sgRight + ' / ' + sgGraded + ' مُقيَّم (من أصل ' + openQs.length + ')</small>';
+}
+
+function restoreAllUI() {
+  QUESTIONS.forEach(q => {
+    if (q.type !== 'mcq') {
+      const inp = document.getElementById('input-' + q.id);
+      if (inp && state.text[q.id]) inp.value = state.text[q.id];
+    }
+    renderQuestionUI(q.id);
+  });
+  LESSONS.forEach(l => {
+    const btn = document.getElementById('toggle-ans-' + l.num);
+    if (btn) btn.textContent = state.showAns[l.num] ? '🙈 إخفاء الإجابات النموذجية' : '👁 إظهار الإجابات النموذجية';
+    updateLessonSummary(l.num);
+  });
+}
+
+function updateGlobalStats() {
+  let answered = 0;
+  let mcqRight = 0, mcqTotal = 0;
+  let sgRight = 0, sgTotal = 0;
+  QUESTIONS.forEach(q => {
+    if (q.type === 'mcq') {
+      if (state.mcq[q.id]) answered++;
+      if (state.checked[q.lesson]) {
+        mcqTotal++;
+        if (state.mcq[q.id] === q.correct) mcqRight++;
+      }
+    } else {
+      if ((state.text[q.id] || '').trim()) answered++;
+      if (state.selfGrade[q.id]) {
+        sgTotal++;
+        if (state.selfGrade[q.id] === 'ok') sgRight++;
+      }
+    }
+  });
+  document.getElementById('globalProgress').textContent = 'تم الحل: ' + answered + ' / 200';
+  document.getElementById('progressBar').style.width = ((answered / 200) * 100).toFixed(1) + '%';
+  const scoreEl = document.getElementById('globalScore');
+  if (mcqTotal > 0 || sgTotal > 0) {
+    scoreEl.textContent = 'النتيجة: ' + (mcqRight + sgRight) + ' / ' + (mcqTotal + sgTotal);
+  } else {
+    scoreEl.textContent = 'النتيجة: —';
+  }
+}
+
+loadState();
+buildQuiz();
+</script>
+</body>
+</html>
